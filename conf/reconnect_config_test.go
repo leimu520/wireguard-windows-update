@@ -25,6 +25,7 @@ ReconnectThreshold = 5
 ReconnectWebhook = https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=00000000-0000-0000-0000-000000000000
 ReconnectNetCheck = any
 ReconnectNetCheckTargets = 223.5.5.5:443, 1.1.1.1:443
+ReconnectNetCheckSignals = dns, tcp
 
 [Peer]
 PublicKey = xTIBA5rboUvnH4htodjb6e697QjLERt1NAB4mZqp8Dg=
@@ -54,6 +55,7 @@ func TestFromDriverConfigurationKeepsReconnectSettings(t *testing.T) {
 			ReconnectWebhook:         "https://example.invalid/hook",
 			ReconnectNetCheck:        "any",
 			ReconnectNetCheckTargets: "223.5.5.5:443, 1.1.1.1:443",
+			ReconnectNetCheckSignals: "gateway, dns",
 		},
 	}
 
@@ -89,6 +91,9 @@ func TestFromDriverConfigurationKeepsReconnectSettings(t *testing.T) {
 	if got.ReconnectNetCheckTargets != stored.Interface.ReconnectNetCheckTargets {
 		t.Errorf("ReconnectNetCheckTargets: got %q, want %q", got.ReconnectNetCheckTargets, stored.Interface.ReconnectNetCheckTargets)
 	}
+	if got.ReconnectNetCheckSignals != stored.Interface.ReconnectNetCheckSignals {
+		t.Errorf("ReconnectNetCheckSignals: got %q, want %q", got.ReconnectNetCheckSignals, stored.Interface.ReconnectNetCheckSignals)
+	}
 }
 
 func TestReconnectConfigParsing(t *testing.T) {
@@ -106,6 +111,9 @@ func TestReconnectConfigParsing(t *testing.T) {
 	equal(t, "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=00000000-0000-0000-0000-000000000000", c.Interface.ReconnectWebhook)
 	equal(t, "any", c.Interface.ReconnectNetCheck)
 	equal(t, "223.5.5.5:443, 1.1.1.1:443", c.Interface.ReconnectNetCheckTargets)
+	// The subset is normalised into the canonical order, so a file that lists
+	// it in a different order still produces one deterministic configuration.
+	equal(t, "tcp, dns", c.Interface.ReconnectNetCheckSignals)
 
 	serialized := c.ToWgQuick()
 	for _, want := range []string{
@@ -118,6 +126,7 @@ func TestReconnectConfigParsing(t *testing.T) {
 		"ReconnectWebhook = https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=00000000-0000-0000-0000-000000000000\n",
 		"ReconnectNetCheck = any\n",
 		"ReconnectNetCheckTargets = 223.5.5.5:443, 1.1.1.1:443\n",
+		"ReconnectNetCheckSignals = tcp, dns\n",
 	} {
 		if !strings.Contains(serialized, want) {
 			t.Errorf("serialized config missing %q in:\n%s", want, serialized)
@@ -149,6 +158,7 @@ func TestReconnectConfigDefaultsAreInvisible(t *testing.T) {
 	equal(t, "", c.Interface.ReconnectWebhook)
 	equal(t, "", c.Interface.ReconnectNetCheck)
 	equal(t, "", c.Interface.ReconnectNetCheckTargets)
+	equal(t, "", c.Interface.ReconnectNetCheckSignals)
 
 	serialized := c.ToWgQuick()
 	for _, unwanted := range []string{"AutoReconnect", "ReconnectMethod", "ReconnectProbe", "ReconnectInterval", "ReconnectTimeout", "ReconnectThreshold", "ReconnectWebhook", "ReconnectNetCheck"} {
@@ -175,6 +185,9 @@ func TestReconnectConfigRejectsInvalidValues(t *testing.T) {
 		"ReconnectWebhook = nope",
 		"ReconnectWebhook = ftp://example.com/hook",
 		"ReconnectNetCheck = maybe",
+		"ReconnectNetCheckSignals = wifi",
+		"ReconnectNetCheckSignals = route, nope",
+		"ReconnectNetCheckSignals = ,",
 	} {
 		input := "[Interface]\nPrivateKey = yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk=\n" + key + "\n"
 		if _, err := FromWgQuick(input, "test"); err == nil {

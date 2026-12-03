@@ -223,14 +223,16 @@ type reconnectWatcher struct {
 	// which is dead exactly when those lookups matter.
 	upstream net.IP
 
-	// netMode and netTargets come from ReconnectNetCheck and
-	// ReconnectNetCheckTargets and decide how the machine's own network is
-	// judged. The judgement is immediate: there is no strike counter, because
-	// every signal that would contribute to one has already been combined into
-	// the verdict, and waiting for a second round only delays the one thing
-	// that helps while offline, which is standing still.
+	// netMode, netTargets and netSignals come from ReconnectNetCheck,
+	// ReconnectNetCheckTargets and ReconnectNetCheckSignals and decide how the
+	// machine's own network is judged. The judgement is immediate: there is no
+	// strike counter, because every signal that would contribute to one has
+	// already been combined into the verdict, and waiting for a second round
+	// only delays the one thing that helps while offline, which is standing
+	// still.
 	netMode    string
 	netTargets []string
+	netSignals string
 
 	probeTarget string
 	method      reconnect.Method
@@ -261,6 +263,7 @@ func newReconnectWatcher(adapter *driver.Adapter, config *conf.Config, hosts map
 		reassert:    reassert,
 		netMode:     reconnect.ParseNetCheckMode(config.Interface.ReconnectNetCheck),
 		netTargets:  parseNetCheckTargets(config.Interface.ReconnectNetCheckTargets),
+		netSignals:  config.Interface.ReconnectNetCheckSignals,
 		probeTarget: strings.TrimSpace(config.Interface.ReconnectProbe),
 		method:      reconnect.ParseMethod(config.Interface.ReconnectMethod),
 		interval:    reconnect.Interval(config.Interface.ReconnectInterval),
@@ -286,6 +289,7 @@ func (rw *reconnectWatcher) checkNetwork() reconnect.NetVerdict {
 		Exclude:   rw.luid,
 		Mode:      rw.netMode,
 		Targets:   rw.netTargets,
+		Signals:   rw.netSignals,
 		Timeout:   reconnectUnderlayTimeout,
 		Interrupt: rw.stop,
 	})

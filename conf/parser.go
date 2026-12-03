@@ -232,6 +232,64 @@ func ValidateNetCheckTargets(s string) error {
 	return err
 }
 
+// netCheckSignalNames are the signals the network verdict combines, in the
+// canonical order the parser normalises a configured subset into. The order
+// makes two files that list the same subset in different orders produce the
+// same configuration, which keeps the round-trip tests honest.
+var netCheckSignalNames = []string{"route", "gateway", "tcp", "dns"}
+
+// parseNetCheckSignals accepts a comma-separated subset of the check names as
+// the ReconnectNetCheckSignals value. An empty value means every check runs,
+// which is the default and stores as the empty string, so that a configuration
+// that never mentions the key comes back out without it.
+func parseNetCheckSignals(s string) (string, error) {
+	requested := map[string]bool{}
+	if strings.TrimSpace(s) != "" {
+		for _, name := range strings.Split(s, ",") {
+			name = strings.ToLower(strings.TrimSpace(name))
+			if name == "" {
+				continue
+			}
+			known := false
+			for _, valid := range netCheckSignalNames {
+				if name == valid {
+					known = true
+					break
+				}
+			}
+			if !known {
+				return "", &ParseError{l18n.Sprintf("Network check signals must be a comma-separated list of route, gateway, tcp and dns"), name}
+			}
+			requested[name] = true
+		}
+	}
+	if len(requested) == 0 {
+		// A line that is present but names no signal is a typo, not a
+		// default: the sibling keys all reject an empty value, and silently
+		// reading it as "run everything" would hide exactly the kind of
+		// mistake this parser exists to catch.
+		if strings.TrimSpace(s) != "" {
+			return "", &ParseError{l18n.Sprintf("Network check signals must be a comma-separated list of route, gateway, tcp and dns"), s}
+		}
+		return "", nil
+	}
+	var cleaned []string
+	for _, name := range netCheckSignalNames {
+		if requested[name] {
+			cleaned = append(cleaned, name)
+		}
+	}
+	return strings.Join(cleaned, ", "), nil
+}
+
+// ValidateNetCheckSignals reports whether s is an acceptable
+// ReconnectNetCheckSignals value, in the same words the parser would use, so
+// that the dialog cannot save something the parser will later refuse.
+func ValidateNetCheckSignals(s string) error {
+	_, err := parseNetCheckSignals(s)
+	return err
+}
+
 // parseBoundedUint parses a positive number that has to fit in a uint16.
 func parseBoundedUint(s, what string) (uint16, error) {
 	m, err := strconv.Atoi(s)
@@ -498,6 +556,12 @@ func FromWgQuick(s, name string) (*Config, error) {
 					return nil, err
 				}
 				conf.Interface.ReconnectNetCheckTargets = targets
+			case "reconnectnetchecksignals":
+				signals, err := parseNetCheckSignals(val)
+				if err != nil {
+					return nil, err
+				}
+				conf.Interface.ReconnectNetCheckSignals = signals
 			default:
 				return nil, &ParseError{l18n.Sprintf("Invalid key for [Interface] section"), key}
 			}
@@ -646,6 +710,7 @@ func FromDriverConfiguration(interfaze *driver.Interface, existingConfig *Config
 			ReconnectWebhook:         existingConfig.Interface.ReconnectWebhook,
 			ReconnectNetCheck:        existingConfig.Interface.ReconnectNetCheck,
 			ReconnectNetCheckTargets: existingConfig.Interface.ReconnectNetCheckTargets,
+			ReconnectNetCheckSignals: existingConfig.Interface.ReconnectNetCheckSignals,
 		},
 	}
 	if interfaze.Flags&driver.InterfaceHasPrivateKey != 0 {

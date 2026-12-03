@@ -438,6 +438,11 @@
             "translation": "网络检测目标必须是字面地址（例如 223.5.5.5:443），因为这项检测要在域名解析不可用时仍然有效"
         },
         {
+            "id": "Network check signals must be a comma-separated list of route, gateway, tcp and dns",
+            "message": "Network check signals must be a comma-separated list of route, gateway, tcp and dns",
+            "translation": "网络检测项必须是 route、gateway、tcp、dns 的逗号分隔列表"
+        },
+        {
             "id": "Invalid {What}",
             "message": "Invalid {What}",
             "translation": "{What}无效",
@@ -1235,6 +1240,11 @@
             "translation": "网络检测："
         },
         {
+            "id": "Checks used:",
+            "message": "Checks used:",
+            "translation": "启用的检测："
+        },
+        {
             "id": "Network:",
             "message": "Network:",
             "translation": "网络："
@@ -1642,6 +1652,36 @@
             "translation": "恢复隧道之前，服务会先确认本机到底有没有网络：读路由表、ping 网关、向公网地址发一次 TCP 连接、再查一次 DNS，全程不经过隧道。断网期间没有可恢复的东西，那些尝试只会白白消耗解析并把升级阶梯烧光；网络一回来就立刻重建隧道。存储为 ReconnectNetCheck。"
         },
         {
+            "id": "Checks to \u0026use:",
+            "message": "Checks to \u0026use:",
+            "translation": "启用的检测项(\u0026U)："
+        },
+        {
+            "id": "\u0026Routing table",
+            "message": "\u0026Routing table",
+            "translation": "路由表(\u0026R)"
+        },
+        {
+            "id": "\u0026Gateway ping",
+            "message": "\u0026Gateway ping",
+            "translation": "网关探测(\u0026G)"
+        },
+        {
+            "id": "TC\u0026P connection",
+            "message": "TC\u0026P connection",
+            "translation": "TCP 连接(\u0026P)"
+        },
+        {
+            "id": "\u0026DNS query",
+            "message": "\u0026DNS query",
+            "translation": "DNS 查询(\u0026D)"
+        },
+        {
+            "id": "Which of the checks run when the network is tested: the routing table, a ping to the gateway, a TCP connection to a public address and a DNS query. At least one has to stay selected. Stored as ReconnectNetCheckSignals.",
+            "message": "Which of the checks run when the network is tested: the routing table, a ping to the gateway, a TCP connection to a public address and a DNS query. At least one has to stay selected. Stored as ReconnectNetCheckSignals.",
+            "translation": "网络检测运行时执行哪些检查：路由表、网关探测、到公共地址的 TCP 连接和 DNS 查询。至少要保留一项。存储为 ReconnectNetCheckSignals。"
+        },
+        {
             "id": "Check \u0026targets:",
             "message": "Check \u0026targets:",
             "translation": "检测目标(\u0026T)："
@@ -1685,6 +1725,16 @@
             "id": "Invalid network check targets",
             "message": "Invalid network check targets",
             "translation": "网络检测目标无效"
+        },
+        {
+            "id": "Invalid network check selection",
+            "message": "Invalid network check selection",
+            "translation": "网络检测项无效"
+        },
+        {
+            "id": "Select at least one check to run, or switch the network check off.",
+            "message": "Select at least one check to run, or switch the network check off.",
+            "translation": "请至少选择一项要运行的检测，或将网络检测关闭。"
         },
         {
             "id": "‘{Text}’ is not a whole number",

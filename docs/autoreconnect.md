@@ -170,6 +170,7 @@ ReconnectThreshold = 3                   # 连续失败多少次才动作，默�
 ReconnectWebhook   = https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxx   # 可选
 ReconnectNetCheck  = all                 # all（默认）| any（任一失败即判）| off（关闭）
 ReconnectNetCheckTargets = 223.5.5.5:443, 1.1.1.1:443   # 可选，覆盖 tcp 信号的目标
+ReconnectNetCheckSignals = route, gateway, tcp, dns     # 可选，选用哪几个信号；不写 = 全部
 
 [Peer]
 PublicKey = ...
@@ -184,6 +185,9 @@ AllowedIPs = 198.51.100.0/24, 203.0.113.0/24
 - `ReconnectNetCheck` 只认 `all`/`any`/`off`，写别的会拒绝整份配置；不写 = `all`。
 - `ReconnectNetCheckTargets` 是逗号分隔的 `host:port` 或裸地址（裸地址按 443 处理），
   会去空格、按 `, ` 归一化后回写；不写 = 用内置目标集。
+- `ReconnectNetCheckSignals` 是逗号分隔的信号名子集（`route`/`gateway`/`tcp`/`dns`），
+  大小写不敏感、去空格、按固定顺序归一化后回写；不写 = 四个全跑。判定只由**选中的**
+  信号合并得出，没选的不参与投票；写未知名字或"有键但一个名字都没有"会拒绝整份配置。
 
 ## 判定与恢复
 
@@ -254,6 +258,10 @@ AllowedIPs = 198.51.100.0/24, 203.0.113.0/24
 - `ReconnectNetCheck = any`：**任一**信号说不通就判网络中断。更敏感，也更容易被误判。
 - `ReconnectNetCheck = off`：**完全关掉**网络检测，行为退回「只看隧道、每次都尝试」的老逻辑。
 - `ReconnectNetCheckTargets` 可改 `tcp` 信号的目标列表（逗号分隔，`host:port` 或裸地址）。
+- `ReconnectNetCheckSignals` 可只跑选中的信号（逗号分隔，`route`/`gateway`/`tcp`/`dns`）。
+  比如 `ReconnectNetCheckSignals = tcp, dns` 就只做这两项。正常情况建议全跑——每个信号
+  存在的意义就是补另一个的盲区；精简是给「某个信号在这台机器上永远失败」的场景留的
+  后门（典型：网关禁 ICMP、DNS 被公司网络全劫持），此时宁缺毋滥比让那项常败更好。
 
 **开关是独立的**：网络检测默认跟随隧道检测一起启用（`AutoReconnect` 开着就有），
 但它有自己的键，可以单独关掉。关掉的理由只有一个——判定在这台机器上不可信

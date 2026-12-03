@@ -98,6 +98,12 @@ type Interface struct {
 	// built-in set.
 	ReconnectNetCheckTargets string
 
+	// ReconnectNetCheckSignals restricts the network check to a subset of its
+	// signals, as a comma-separated list of route, gateway, tcp and dns. An
+	// empty value means every signal runs, which is the default; the verdict
+	// is combined over the selected signals only.
+	ReconnectNetCheckSignals string
+
 	Comments SectionComments
 }
 

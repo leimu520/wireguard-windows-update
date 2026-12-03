@@ -94,6 +94,55 @@ func NetCheckEnabled(s string) bool {
 	return !strings.EqualFold(strings.TrimSpace(s), NetCheckOff)
 }
 
+// The names of the four signals, which also are the accepted values of the
+// ReconnectNetCheckSignals configuration key.
+const (
+	SignalRoute   = "route"
+	SignalGateway = "gateway"
+	SignalTCP     = "tcp"
+	SignalDNS     = "dns"
+)
+
+// ParseSignalSet reads the configured ReconnectNetCheckSignals value into a
+// set of signal names. An empty value selects every signal, which is the
+// default; an unknown name is an error, because a typo that selected nothing
+// would otherwise read as "no signal was asked for", which this package
+// treats as "ask all of them" and silently ignore what was configured.
+func ParseSignalSet(s string) (map[string]bool, error) {
+	selected := map[string]bool{}
+	for _, name := range strings.Split(s, ",") {
+		name = strings.ToLower(strings.TrimSpace(name))
+		if name == "" {
+			continue
+		}
+		switch name {
+		case SignalRoute, SignalGateway, SignalTCP, SignalDNS:
+			selected[name] = true
+		default:
+			return nil, fmt.Errorf("unknown network check signal %q", name)
+		}
+	}
+	return selected, nil
+}
+
+// DescribeSignalSet names the signals a configuration value selects, for
+// display. An empty or unparsable value means the default, which is every
+// signal; the names come out in the canonical order the configuration parser
+// normalises into.
+func DescribeSignalSet(s string) string {
+	selected, err := ParseSignalSet(s)
+	if err != nil || len(selected) == 0 {
+		return strings.Join([]string{SignalRoute, SignalGateway, SignalTCP, SignalDNS}, ", ")
+	}
+	var names []string
+	for _, name := range []string{SignalRoute, SignalGateway, SignalTCP, SignalDNS} {
+		if selected[name] {
+			names = append(names, name)
+		}
+	}
+	return strings.Join(names, ", ")
+}
+
 // DefaultNetCheckTargets are literal addresses used by the tcp signal. Port 443
 // rather than 53 is deliberate: plenty of corporate networks block outbound
 // DNS, and none of them block outbound TLS. The set spans three operators so
@@ -169,13 +218,19 @@ type NetCheckOptions struct {
 	Targets []string
 	DNSName string
 	Timeout time.Duration
+	// Signals is the configured ReconnectNetCheckSignals value: a
+	// comma-separated subset of route, gateway, tcp and dns that limits which
+	// signals run at all. An empty value means all of them, and the verdict is
+	// combined over the selected signals only — a signal that was never asked
+	// cannot vote, in either direction.
+	Signals string
 	// Interrupt is checked between signals so that a service that is shutting
 	// down does not have to wait out a full check, which is several seconds
 	// when the machine is offline.
 	Interrupt <-chan struct{}
 }
 
-// CheckNetwork runs every signal and combines them into one verdict.
+// CheckNetwork runs the selected signals and combines them into one verdict.
 func CheckNetwork(opts NetCheckOptions) NetVerdict {
 	v := NetVerdict{Mode: ParseNetCheckMode(opts.Mode)}
 	if v.Mode == NetCheckOff {
@@ -193,24 +248,32 @@ func CheckNetwork(opts NetCheckOptions) NetVerdict {
 
 	uplinks, routeErr := defaultUplinks(opts.Exclude)
 
-	route := Signal{Name: "route"}
-	switch {
-	case routeErr != nil:
-		route.Detail = fmt.Sprintf("unable to read the routing table: %v", routeErr)
-	case len(uplinks) == 0:
-		route.Detail = "no interface other than the tunnel holds a default route"
-	default:
-		u := uplinks[0]
-		route.Up = true
-		route.Detail = fmt.Sprintf("default route through %s", u.name)
-		v.Interface = u.name
-		if u.source4 != nil {
-			v.Source = u.source4
+	// The configured subset decides which signals are asked at all. A value
+	// the configuration parser rejected cannot reach here, and an empty value
+	// means all of them; anything unparsable falls back to all of them too,
+	// because "the check quietly stopped checking" is the one failure mode a
+	// selection must not have.
+	selected, selectedErr := ParseSignalSet(opts.Signals)
+	if selectedErr != nil {
+		selected = nil
+	}
+	asked := func(name string) bool {
+		return len(selected) == 0 || selected[name]
+	}
+
+	// Which interface the verdict talks about, and which address later lookups
+	// bind to, is routing-table metadata the signals need regardless of whether
+	// the route signal itself is among the selected ones: a dns-only selection
+	// still has to bind its query somewhere honest. The first candidate
+	// answers that; a signal that actually answers overrides it below.
+	if len(uplinks) > 0 {
+		v.Interface = uplinks[0].name
+		if uplinks[0].source4 != nil {
+			v.Source = uplinks[0].source4
 		} else {
-			v.Source = u.source6
+			v.Source = uplinks[0].source6
 		}
 	}
-	v.Signals = append(v.Signals, route)
 
 	// winner records the interface that actually answered, which is the one the
 	// interface name and bind address are taken from. Using the first candidate
@@ -218,108 +281,31 @@ func CheckNetwork(opts NetCheckOptions) NetVerdict {
 	// another one carries the traffic.
 	winner := -1
 
-	gateway := Signal{Name: "gateway"}
-	if len(uplinks) == 0 {
-		gateway.Detail = "no interface to test through"
-	} else {
-		// An echo to a gateway on the local link answers in milliseconds or not
-		// at all, so one second is generous. Capping here keeps the signal from
-		// costing a full timeout per candidate interface.
-		pingTimeout := timeout
-		if pingTimeout > time.Second {
-			pingTimeout = time.Second
-		}
-		// Every candidate is pinged at once rather than in turn: the first
-		// answer decides the winner, and N interfaces cost N×1 second
-		// serially but one second in parallel — time the tcp and dns signals
-		// would otherwise spend waiting behind the failures.
-		type gatewayAnswer struct {
-			ok     bool
-			detail string
-			index  int
-		}
-		results := make(chan gatewayAnswer, len(uplinks))
-		for i := range uplinks {
-			if !uplinks[i].gateway.IsValid() {
-				results <- gatewayAnswer{detail: fmt.Sprintf("%s reports no gateway", uplinks[i].name), index: i}
-				continue
-			}
-			go func(i int) {
-				roundTrip, err := pingIPv4(uplinks[i].gateway, pingTimeout)
-				if err != nil {
-					results <- gatewayAnswer{detail: err.Error(), index: i}
-					return
-				}
-				results <- gatewayAnswer{ok: true, index: i, detail: fmt.Sprintf("pinged %s on %s in %v", uplinks[i].gateway, uplinks[i].name, roundTrip.Round(time.Millisecond))}
-			}(i)
-		}
-		var failures []string
-		// IcmpSendEcho returns within pingTimeout, so collecting every answer
-		// is bounded and keeps the failure details complete.
-		for answered := 0; answered < len(uplinks); answered++ {
-			answer := <-results
-			if answer.ok {
-				if !gateway.Up {
-					gateway.Up = true
-					gateway.Detail = answer.detail
-					winner = answer.index
-				}
-				continue
-			}
-			failures = append(failures, answer.detail)
-		}
-		if !gateway.Up {
-			gateway.Detail = strings.Join(failures, "; ")
-		}
+	if asked(SignalRoute) {
+		signal, _ := measureRoute(uplinks, routeErr)
+		v.Signals = append(v.Signals, signal)
 	}
-	v.Signals = append(v.Signals, gateway)
+	if asked(SignalGateway) {
+		signal, index := measureGateway(uplinks, timeout)
+		if index >= 0 {
+			winner = index
+		}
+		v.Signals = append(v.Signals, signal)
+	}
 	if verdictInterrupted(opts.Interrupt, &v) {
 		return v
 	}
-
-	targets := opts.Targets
-	if len(targets) == 0 {
-		targets = DefaultNetCheckTargets
+	if asked(SignalTCP) {
+		targets := opts.Targets
+		if len(targets) == 0 {
+			targets = DefaultNetCheckTargets
+		}
+		signal, index := measureTCP(uplinks, targets, timeout)
+		if index >= 0 {
+			winner = index
+		}
+		v.Signals = append(v.Signals, signal)
 	}
-	tcp := Signal{Name: "tcp"}
-	if len(uplinks) == 0 {
-		tcp.Detail = "no interface to test through"
-	} else {
-		// Interfaces are probed at once rather than in turn. probeTargets
-		// already parallelises the targets of one interface because "the
-		// interface is up but nothing answers" is the slow case; with several
-		// candidates the same arithmetic applies to the interfaces themselves,
-		// and serial probing would cost one full round per interface.
-		type tcpAnswer struct {
-			ok     bool
-			detail string
-			index  int
-		}
-		results := make(chan tcpAnswer, len(uplinks))
-		for i := range uplinks {
-			go func(i int) {
-				ok, detail := probeTargets(uplinks[i], targets, timeout)
-				results <- tcpAnswer{ok: ok, detail: detail, index: i}
-			}(i)
-		}
-		var failures []string
-		for answered := 0; answered < len(uplinks); answered++ {
-			answer := <-results
-			if answer.ok {
-				if !tcp.Up {
-					tcp.Up = true
-					tcp.Detail = answer.detail
-					winner = answer.index
-				}
-				continue
-			}
-			failures = append(failures, answer.detail)
-		}
-		if !tcp.Up {
-			tcp.Detail = strings.Join(failures, "; ")
-		}
-	}
-	v.Signals = append(v.Signals, tcp)
 	if verdictInterrupted(opts.Interrupt, &v) {
 		return v
 	}
@@ -331,23 +317,13 @@ func CheckNetwork(opts NetCheckOptions) NetVerdict {
 			v.Source = uplinks[winner].source6
 		}
 	}
-
-	name := opts.DNSName
-	if name == "" {
-		name = DefaultNetCheckDNSName
+	if asked(SignalDNS) {
+		name := opts.DNSName
+		if name == "" {
+			name = DefaultNetCheckDNSName
+		}
+		v.Signals = append(v.Signals, measureDNS(uplinks, name, v.Source, timeout))
 	}
-	dns := Signal{Name: "dns"}
-	if len(uplinks) == 0 {
-		dns.Detail = "no interface to test through"
-	} else if addresses, err := ResolveOverPlainDNSAny(name, v.Source, timeout); err == nil && len(addresses) > 0 {
-		dns.Up = true
-		dns.Detail = fmt.Sprintf("%s resolved to %s", name, addresses[0])
-	} else if err != nil {
-		dns.Detail = fmt.Sprintf("plain DNS could not resolve %s: %v", name, err)
-	} else {
-		dns.Detail = fmt.Sprintf("plain DNS returned nothing for %s", name)
-	}
-	v.Signals = append(v.Signals, dns)
 
 	if v.Mode == NetCheckAny {
 		v.Up = true
@@ -366,4 +342,147 @@ func CheckNetwork(opts NetCheckOptions) NetVerdict {
 		}
 	}
 	return v
+}
+
+// measureRoute reads the routing-table verdict out of the candidate list that
+// defaultUplinks already produced; it sends no traffic.
+func measureRoute(uplinks []uplink, routeErr error) (Signal, int) {
+	signal := Signal{Name: SignalRoute}
+	switch {
+	case routeErr != nil:
+		signal.Detail = fmt.Sprintf("unable to read the routing table: %v", routeErr)
+	case len(uplinks) == 0:
+		signal.Detail = "no interface other than the tunnel holds a default route"
+	default:
+		signal.Up = true
+		signal.Detail = fmt.Sprintf("default route through %s", uplinks[0].name)
+	}
+	return signal, -1
+}
+
+// measureGateway pings every candidate's gateway at once and answers with the
+// first signal that came back, together with the index of the interface that
+// produced it, or -1 when none did.
+func measureGateway(uplinks []uplink, timeout time.Duration) (Signal, int) {
+	signal := Signal{Name: SignalGateway}
+	if len(uplinks) == 0 {
+		signal.Detail = "no interface to test through"
+		return signal, -1
+	}
+	// An echo to a gateway on the local link answers in milliseconds or not
+	// at all, so one second is generous. Capping here keeps the signal from
+	// costing a full timeout per candidate interface.
+	pingTimeout := timeout
+	if pingTimeout > time.Second {
+		pingTimeout = time.Second
+	}
+	// Every candidate is pinged at once rather than in turn: the first
+	// answer decides the winner, and N interfaces cost N×1 second
+	// serially but one second in parallel — time the tcp and dns signals
+	// would otherwise spend waiting behind the failures.
+	type gatewayAnswer struct {
+		ok     bool
+		detail string
+		index  int
+	}
+	results := make(chan gatewayAnswer, len(uplinks))
+	for i := range uplinks {
+		if !uplinks[i].gateway.IsValid() {
+			results <- gatewayAnswer{detail: fmt.Sprintf("%s reports no gateway", uplinks[i].name), index: i}
+			continue
+		}
+		go func(i int) {
+			roundTrip, err := pingIPv4(uplinks[i].gateway, pingTimeout)
+			if err != nil {
+				results <- gatewayAnswer{detail: err.Error(), index: i}
+				return
+			}
+			results <- gatewayAnswer{ok: true, index: i, detail: fmt.Sprintf("pinged %s on %s in %v", uplinks[i].gateway, uplinks[i].name, roundTrip.Round(time.Millisecond))}
+		}(i)
+	}
+	var failures []string
+	winner := -1
+	// IcmpSendEcho returns within pingTimeout, so collecting every answer
+	// is bounded and keeps the failure details complete.
+	for answered := 0; answered < len(uplinks); answered++ {
+		answer := <-results
+		if answer.ok {
+			if !signal.Up {
+				signal.Up = true
+				signal.Detail = answer.detail
+				winner = answer.index
+			}
+			continue
+		}
+		failures = append(failures, answer.detail)
+	}
+	if !signal.Up {
+		signal.Detail = strings.Join(failures, "; ")
+	}
+	return signal, winner
+}
+
+// measureTCP tries the public targets through every candidate interface at
+// once and answers with the first signal that came back, together with the
+// index of the interface that produced it, or -1 when none did.
+func measureTCP(uplinks []uplink, targets []string, timeout time.Duration) (Signal, int) {
+	signal := Signal{Name: SignalTCP}
+	if len(uplinks) == 0 {
+		signal.Detail = "no interface to test through"
+		return signal, -1
+	}
+	// Interfaces are probed at once rather than in turn. probeTargets
+	// already parallelises the targets of one interface because "the
+	// interface is up but nothing answers" is the slow case; with several
+	// candidates the same arithmetic applies to the interfaces themselves,
+	// and serial probing would cost one full round per interface.
+	type tcpAnswer struct {
+		ok     bool
+		detail string
+		index  int
+	}
+	results := make(chan tcpAnswer, len(uplinks))
+	for i := range uplinks {
+		go func(i int) {
+			ok, detail := probeTargets(uplinks[i], targets, timeout)
+			results <- tcpAnswer{ok: ok, detail: detail, index: i}
+		}(i)
+	}
+	var failures []string
+	winner := -1
+	for answered := 0; answered < len(uplinks); answered++ {
+		answer := <-results
+		if answer.ok {
+			if !signal.Up {
+				signal.Up = true
+				signal.Detail = answer.detail
+				winner = answer.index
+			}
+			continue
+		}
+		failures = append(failures, answer.detail)
+	}
+	if !signal.Up {
+		signal.Detail = strings.Join(failures, "; ")
+	}
+	return signal, winner
+}
+
+// measureDNS asks a public resolver for the fixed name over plain DNS, bound
+// to the uplink's own address so the query cannot disappear into the tunnel.
+func measureDNS(uplinks []uplink, name string, source net.IP, timeout time.Duration) Signal {
+	signal := Signal{Name: SignalDNS}
+	if len(uplinks) == 0 {
+		signal.Detail = "no interface to test through"
+		return signal
+	}
+	if addresses, err := ResolveOverPlainDNSAny(name, source, timeout); err == nil && len(addresses) > 0 {
+		signal.Up = true
+		signal.Detail = fmt.Sprintf("%s resolved to %s", name, addresses[0])
+	} else if err != nil {
+		signal.Detail = fmt.Sprintf("plain DNS could not resolve %s: %v", name, err)
+	} else {
+		signal.Detail = fmt.Sprintf("plain DNS returned nothing for %s", name)
+	}
+	return signal
 }

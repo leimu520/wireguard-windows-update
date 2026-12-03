@@ -89,3 +89,57 @@ func TestCheckNetworkWorstCaseDurationOnThisMachine(t *testing.T) {
 		t.Fatalf("CheckNetwork with every signal failing took %v: something is serialising its timeouts", elapsed)
 	}
 }
+
+// ParseSignalSet is pure logic, so it gets an honest unit test rather than a
+// machine-dependent one: the configuration parser on the conf side guarantees
+// the same vocabulary, and these two sides have to agree for a stored subset
+// to reach the check intact.
+func TestParseSignalSet(t *testing.T) {
+	for name, want := range map[string]map[string]bool{
+		"":                         nil, // empty means every signal
+		"  ":                       nil,
+		"route":                    {"route": true},
+		"tcp, dns":                 {"tcp": true, "dns": true},
+		"DNS, Route":               {"dns": true, "route": true},
+		"gateway, tcp, route, dns": {"route": true, "gateway": true, "tcp": true, "dns": true},
+		"route,route":              {"route": true},
+	} {
+		got, err := ParseSignalSet(name)
+		if err != nil {
+			t.Errorf("ParseSignalSet(%q): unexpected error %v", name, err)
+			continue
+		}
+		if len(got) != len(want) {
+			t.Errorf("ParseSignalSet(%q): got %v, want %v", name, got, want)
+			continue
+		}
+		for key := range want {
+			if !got[key] {
+				t.Errorf("ParseSignalSet(%q): missing %q in %v", name, key, got)
+			}
+		}
+	}
+	for _, bad := range []string{"wifi", "route, nope", "rout"} {
+		if got, err := ParseSignalSet(bad); err == nil {
+			t.Errorf("ParseSignalSet(%q): expected an error, got %v", bad, got)
+		}
+	}
+}
+
+// DescribeSignalSet is what the status dialog shows, so the empty value has to
+// read as the full list and a subset has to come back in canonical order.
+func TestDescribeSignalSet(t *testing.T) {
+	equal := func(got, want string) {
+		t.Helper()
+		if got != want {
+			t.Errorf("DescribeSignalSet: got %q, want %q", got, want)
+		}
+	}
+	equal(DescribeSignalSet(""), "route, gateway, tcp, dns")
+	equal(DescribeSignalSet("tcp, dns"), "tcp, dns")
+	equal(DescribeSignalSet("dns, tcp"), "tcp, dns")
+	equal(DescribeSignalSet("dns"), "dns")
+	// An unparsable value cannot reach the check, and showing every signal is
+	// the honest reading of "this value was never accepted".
+	equal(DescribeSignalSet("wifi"), "route, gateway, tcp, dns")
+}

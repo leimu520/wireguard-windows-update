@@ -36,6 +36,7 @@ type reconnectSettings struct {
 	netMode    string
 	netEnabled bool
 	netTargets string
+	netSignals string
 }
 
 func settingsFromConfig(c *conf.Config) reconnectSettings {
@@ -49,6 +50,7 @@ func settingsFromConfig(c *conf.Config) reconnectSettings {
 		netMode:    reconnect.ParseNetCheckMode(c.Interface.ReconnectNetCheck),
 		netEnabled: reconnect.NetCheckEnabled(c.Interface.ReconnectNetCheck),
 		netTargets: c.Interface.ReconnectNetCheckTargets,
+		netSignals: c.Interface.ReconnectNetCheckSignals,
 	}
 }
 
@@ -74,16 +76,17 @@ type reconnectStatusDialog struct {
 	timeout    *walk.LineEdit
 	threshold  *walk.LineEdit
 
-	endpoint  *walk.LineEdit
-	handshake *walk.LineEdit
-	traffic   *walk.LineEdit
-	verdict   *walk.LineEdit
-	result    *walk.LineEdit
-	latency   *walk.LineEdit
-	failures  *walk.LineEdit
-	netCheck  *walk.LineEdit
-	network   *walk.LineEdit
-	netDetail *walk.LineEdit
+	endpoint   *walk.LineEdit
+	handshake  *walk.LineEdit
+	traffic    *walk.LineEdit
+	verdict    *walk.LineEdit
+	result     *walk.LineEdit
+	latency    *walk.LineEdit
+	failures   *walk.LineEdit
+	netCheck   *walk.LineEdit
+	checksUsed *walk.LineEdit
+	network    *walk.LineEdit
+	netDetail  *walk.LineEdit
 
 	footer *walk.TextLabel
 
@@ -175,6 +178,7 @@ func newReconnectStatusDialog(owner walk.Form, tunnel *manager.Tunnel) (*reconne
 		{l18n.Sprintf("Latency:"), &dlg.latency},
 		{l18n.Sprintf("Failures in a row:"), &dlg.failures},
 		{l18n.Sprintf("Network check:"), &dlg.netCheck},
+		{l18n.Sprintf("Checks used:"), &dlg.checksUsed},
 		{l18n.Sprintf("Network:"), &dlg.network},
 		{l18n.Sprintf("Network detail:"), &dlg.netDetail},
 		{l18n.Sprintf("Assessment:"), &dlg.verdict},
@@ -266,6 +270,7 @@ func (dlg *reconnectStatusDialog) fillSettings() {
 	default:
 		dlg.netCheck.SetText(l18n.Sprintf("on, all checks have to fail"))
 	}
+	dlg.checksUsed.SetText(reconnect.DescribeSignalSet(dlg.setting.netSignals))
 }
 
 func (dlg *reconnectStatusDialog) stopped() bool {
@@ -328,6 +333,7 @@ func (dlg *reconnectStatusDialog) refreshOnce() {
 		network = reconnect.CheckNetwork(reconnect.NetCheckOptions{
 			Mode:      dlg.setting.netMode,
 			Targets:   splitTargets(dlg.setting.netTargets),
+			Signals:   dlg.setting.netSignals,
 			DNSName:   reconnect.DefaultNetCheckDNSName,
 			Timeout:   netTimeout,
 			Interrupt: dlg.stop,
@@ -497,6 +503,10 @@ type reconnectSettingsDialog struct {
 	threshold  *walk.LineEdit
 	webhook    *walk.LineEdit
 	netCheck   *walk.ComboBox
+	sigRoute   *walk.CheckBox
+	sigGateway *walk.CheckBox
+	sigTCP     *walk.CheckBox
+	sigDNS     *walk.CheckBox
 	netTargets *walk.LineEdit
 
 	config conf.Config
@@ -637,6 +647,45 @@ func newReconnectSettingsDialog(owner walk.Form, tunnel *manager.Tunnel) (*recon
 	}
 	row++
 
+	signalsLabel, err := walk.NewTextLabel(dlg)
+	if err != nil {
+		return nil, err
+	}
+	signalsLabel.SetTextAlignment(walk.AlignHFarVCenter)
+	signalsLabel.SetText(l18n.Sprintf("Checks to &use:"))
+	layout.SetRange(signalsLabel, walk.Rectangle{0, row, 1, 1})
+
+	// A two-column grid keeps the four labels short without stretching the
+	// dialog wider than the rest of its rows need.
+	signals, err := walk.NewComposite(dlg)
+	if err != nil {
+		return nil, err
+	}
+	layout.SetRange(signals, walk.Rectangle{1, row, 1, 1})
+	signalsLayout := walk.NewGridLayout()
+	signals.SetLayout(signalsLayout)
+	signalsLayout.SetMargins(walk.Margins{})
+	signalsLayout.SetSpacing(2)
+	for i, item := range []struct {
+		caption string
+		box     **walk.CheckBox
+	}{
+		{l18n.Sprintf("&Routing table"), &dlg.sigRoute},
+		{l18n.Sprintf("&Gateway ping"), &dlg.sigGateway},
+		{l18n.Sprintf("TC&P connection"), &dlg.sigTCP},
+		{l18n.Sprintf("&DNS query"), &dlg.sigDNS},
+	} {
+		box, err := walk.NewCheckBox(signals)
+		if err != nil {
+			return nil, err
+		}
+		box.SetText(item.caption)
+		signalsLayout.SetRange(box, walk.Rectangle{i % 2, i / 2, 1, 1})
+		*item.box = box
+	}
+	signals.SetToolTipText(l18n.Sprintf("Which of the checks run when the network is tested: the routing table, a ping to the gateway, a TCP connection to a public address and a DNS query. At least one has to stay selected. Stored as ReconnectNetCheckSignals."))
+	row++
+
 	targetsLabel, err := walk.NewTextLabel(dlg)
 	if err != nil {
 		return nil, err
@@ -678,6 +727,20 @@ func newReconnectSettingsDialog(owner walk.Form, tunnel *manager.Tunnel) (*recon
 	}
 	dlg.webhook.SetText(dlg.config.Interface.ReconnectWebhook)
 	dlg.netTargets.SetText(dlg.config.Interface.ReconnectNetCheckTargets)
+	// The checkboxes read the stored subset; anything the parser would refuse
+	// (it cannot get here) or an empty value falls back to all four checked,
+	// which is what empty means.
+	if selected, err := reconnect.ParseSignalSet(setting.netSignals); err == nil && len(selected) > 0 {
+		dlg.sigRoute.SetChecked(selected[reconnect.SignalRoute])
+		dlg.sigGateway.SetChecked(selected[reconnect.SignalGateway])
+		dlg.sigTCP.SetChecked(selected[reconnect.SignalTCP])
+		dlg.sigDNS.SetChecked(selected[reconnect.SignalDNS])
+	} else {
+		dlg.sigRoute.SetChecked(true)
+		dlg.sigGateway.SetChecked(true)
+		dlg.sigTCP.SetChecked(true)
+		dlg.sigDNS.SetChecked(true)
+	}
 
 	buttons, err := walk.NewComposite(dlg)
 	if err != nil {
@@ -761,6 +824,37 @@ func (dlg *reconnectSettingsDialog) onSave() {
 		}
 	}
 	cfg.Interface.ReconnectNetCheckTargets = targets
+
+	// The selection is built in the canonical order the parser normalises
+	// into, so what is stored reads the same way a hand-edited file would.
+	var chosen []string
+	if dlg.sigRoute.Checked() {
+		chosen = append(chosen, reconnect.SignalRoute)
+	}
+	if dlg.sigGateway.Checked() {
+		chosen = append(chosen, reconnect.SignalGateway)
+	}
+	if dlg.sigTCP.Checked() {
+		chosen = append(chosen, reconnect.SignalTCP)
+	}
+	if dlg.sigDNS.Checked() {
+		chosen = append(chosen, reconnect.SignalDNS)
+	}
+	if dlg.netCheck.CurrentIndex() != 2 && len(chosen) == 0 {
+		showWarningCustom(dlg, l18n.Sprintf("Invalid network check selection"), l18n.Sprintf("Select at least one check to run, or switch the network check off."))
+		return
+	}
+	// All four selected is the default, which stores as nothing at all, so
+	// that a configuration that never restricted the checks stays clean.
+	signals := ""
+	if len(chosen) > 0 && len(chosen) < 4 {
+		signals = strings.Join(chosen, ", ")
+	}
+	if err := conf.ValidateNetCheckSignals(signals); err != nil {
+		showWarningCustom(dlg, l18n.Sprintf("Invalid network check selection"), err.Error())
+		return
+	}
+	cfg.Interface.ReconnectNetCheckSignals = signals
 
 	dlg.config = cfg
 	dlg.Accept()
