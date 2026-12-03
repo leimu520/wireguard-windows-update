@@ -8,6 +8,7 @@ package ui
 import (
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/lxn/walk"
@@ -330,6 +331,7 @@ func newInterfaceView(parent walk.Container) (*interfaceView, error) {
 	iv.lines = append([]widgetsLine{iv.status}, append(iv.lines, iv.toggleActive)...)
 
 	layoutInGrid(iv, parent.Layout().(*walk.GridLayout))
+	addLabelColumnRuler(parent, len(iv.lines), &disposables)
 
 	disposables.Spare()
 
@@ -355,6 +357,7 @@ func newPeerView(parent walk.Container) (*peerView, error) {
 	}
 
 	layoutInGrid(pv, parent.Layout().(*walk.GridLayout))
+	addLabelColumnRuler(parent, len(pv.lines), nil)
 
 	return pv, nil
 }
@@ -370,6 +373,93 @@ func layoutInGrid(view widgetsLinesView, layout *walk.GridLayout) {
 			layout.SetRange(w2, walk.Rectangle{2, i, 1, 1})
 		}
 	}
+}
+
+// Every group box in the conf view owns its own grid, so each one computes the
+// width of its label column from its own labels alone: the peer section has a
+// wider longest label ("Persistent keepalive:") than the interface section
+// ("DNS servers:"), and the two colon lines end up a couple dozen pixels apart,
+// whichever horizontal alignment the labels use. To keep every label column on
+// the same line, a fixed-width ruler spacer is placed in an extra row of each
+// grid, forcing all label columns to the width of the widest label anywhere in
+// the view. This list must name every label that can appear in column zero of
+// a conf view grid; when adding a line above, add its label here too.
+var confViewLabelFormats = []string{
+	"Status:",
+	"Public key:",
+	"Listen port:",
+	"MTU:",
+	"Addresses:",
+	"DNS servers:",
+	"Scripts:",
+	"Table:",
+	"Preshared key:",
+	"Allowed IPs:",
+	"Endpoint:",
+	"Persistent keepalive:",
+	"Latest handshake:",
+	"Transfer:",
+	"Tunnel self-heal:",
+}
+
+var confViewLabelWidth96 struct {
+	once  sync.Once
+	width int
+}
+
+// confViewLabelColumnWidth96 measures the widest translated label of the conf
+// view and returns it in 1/96" units, the unit NewHSpacerFixed expects. It
+// returns 0 if the measurement failed; the ruler is then skipped and the view
+// falls back to per-group column widths.
+func confViewLabelColumnWidth96(parent walk.Container) int {
+	confViewLabelWidth96.once.Do(func() {
+		bmp, err := walk.NewBitmap(walk.Size{8, 8})
+		if err != nil {
+			return
+		}
+		defer bmp.Dispose()
+
+		canvas, err := walk.NewCanvasFromImage(bmp)
+		if err != nil {
+			return
+		}
+		defer canvas.Dispose()
+
+		font := parent.Font()
+		dpi := canvas.DPI()
+		widest := 0
+		for _, format := range confViewLabelFormats {
+			bounds, _, err := canvas.MeasureTextPixels(l18n.Sprintf(format), font, walk.Rectangle{Width: 10000, Height: 1000}, walk.TextSingleLine)
+			if err != nil {
+				return
+			}
+			if bounds.Width > widest {
+				widest = bounds.Width
+			}
+		}
+		if widest > 0 {
+			confViewLabelWidth96.width = walk.IntTo96DPI(widest, dpi)
+		}
+	})
+	return confViewLabelWidth96.width
+}
+
+// addLabelColumnRuler appends a zero-height row whose only cell is a fixed
+// spacer as wide as the view's widest label. The row adds no visible height,
+// but the spacer forces the grid's label column to the common width.
+func addLabelColumnRuler(parent walk.Container, row int, disposables *walk.Disposables) {
+	width := confViewLabelColumnWidth96(parent)
+	if width <= 0 {
+		return
+	}
+	spacer, err := walk.NewHSpacerFixed(parent, width)
+	if err != nil {
+		return
+	}
+	if disposables != nil {
+		disposables.Add(spacer)
+	}
+	parent.Layout().(*walk.GridLayout).SetRange(spacer, walk.Rectangle{0, row, 1, 1})
 }
 
 func (iv *interfaceView) widgetsLines() []widgetsLine {
