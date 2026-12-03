@@ -408,37 +408,29 @@ var confViewLabelWidth96 struct {
 }
 
 // confViewLabelColumnWidth96 measures the widest translated label of the conf
-// view and returns it in 1/96" units, the unit NewHSpacerFixed expects. It
-// returns 0 if the measurement failed; the ruler is then skipped and the view
-// falls back to per-group column widths.
+// view and returns it in 1/96" units, the unit NewHSpacerFixed expects. A
+// hidden probe label measures each text through walk's own SizeHint, which is
+// the same code path that lays out the real labels, so the result matches
+// what the user sees. It returns 0 if the measurement failed; the ruler is
+// then skipped and the view falls back to per-group column widths.
 func confViewLabelColumnWidth96(parent walk.Container) int {
 	confViewLabelWidth96.once.Do(func() {
-		bmp, err := walk.NewBitmap(walk.Size{8, 8})
+		probe, err := walk.NewLabel(parent)
 		if err != nil {
 			return
 		}
-		defer bmp.Dispose()
+		defer probe.Dispose()
+		probe.SetVisible(false)
 
-		canvas, err := walk.NewCanvasFromImage(bmp)
-		if err != nil {
-			return
-		}
-		defer canvas.Dispose()
-
-		font := parent.Font()
-		dpi := canvas.DPI()
 		widest := 0
 		for _, format := range confViewLabelFormats {
-			bounds, _, err := canvas.MeasureTextPixels(l18n.Sprintf(format), font, walk.Rectangle{Width: 10000, Height: 1000}, walk.TextSingleLine)
-			if err != nil {
-				return
-			}
-			if bounds.Width > widest {
-				widest = bounds.Width
+			probe.SetText(l18n.Sprintf(format))
+			if w := probe.SizeHint().Width; w > widest {
+				widest = w
 			}
 		}
 		if widest > 0 {
-			confViewLabelWidth96.width = walk.IntTo96DPI(widest, dpi)
+			confViewLabelWidth96.width = walk.IntTo96DPI(widest, probe.DPI())
 		}
 	})
 	return confViewLabelWidth96.width
