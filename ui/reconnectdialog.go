@@ -112,7 +112,7 @@ func (dlg *reconnectStatusDialog) addRow(layout *walk.GridLayout, row int, capti
 	if err != nil {
 		return nil, err
 	}
-	label.SetTextAlignment(walk.AlignHNearVCenter)
+	label.SetTextAlignment(walk.AlignHFarVCenter)
 	label.SetText(caption)
 	layout.SetRange(label, walk.Rectangle{0, row, 1, 1})
 
@@ -583,7 +583,7 @@ func newReconnectSettingsDialog(owner walk.Form, tunnel *manager.Tunnel) (*recon
 		if err != nil {
 			return nil, err
 		}
-		label.SetTextAlignment(walk.AlignHNearVCenter)
+		label.SetTextAlignment(walk.AlignHFarVCenter)
 		label.SetText(item.caption)
 		layout.SetRange(label, walk.Rectangle{0, row, 1, 1})
 
@@ -601,7 +601,7 @@ func newReconnectSettingsDialog(owner walk.Form, tunnel *manager.Tunnel) (*recon
 	if err != nil {
 		return nil, err
 	}
-	methodLabel.SetTextAlignment(walk.AlignHNearVCenter)
+	methodLabel.SetTextAlignment(walk.AlignHFarVCenter)
 	methodLabel.SetText(l18n.Sprintf("Probe &method:"))
 	layout.SetRange(methodLabel, walk.Rectangle{0, row, 1, 1})
 
@@ -626,7 +626,7 @@ func newReconnectSettingsDialog(owner walk.Form, tunnel *manager.Tunnel) (*recon
 	if err != nil {
 		return nil, err
 	}
-	netLabel.SetTextAlignment(walk.AlignHNearVCenter)
+	netLabel.SetTextAlignment(walk.AlignHFarVCenter)
 	netLabel.SetText(l18n.Sprintf("&Network check:"))
 	layout.SetRange(netLabel, walk.Rectangle{0, row, 1, 1})
 
@@ -656,7 +656,7 @@ func newReconnectSettingsDialog(owner walk.Form, tunnel *manager.Tunnel) (*recon
 	if err != nil {
 		return nil, err
 	}
-	signalsLabel.SetTextAlignment(walk.AlignHNearVCenter)
+	signalsLabel.SetTextAlignment(walk.AlignHFarVCenter)
 	signalsLabel.SetText(l18n.Sprintf("Checks to &use:"))
 	layout.SetRange(signalsLabel, walk.Rectangle{0, row, 1, 1})
 
@@ -696,7 +696,7 @@ func newReconnectSettingsDialog(owner walk.Form, tunnel *manager.Tunnel) (*recon
 	if err != nil {
 		return nil, err
 	}
-	targetsLabel.SetTextAlignment(walk.AlignHNearVCenter)
+	targetsLabel.SetTextAlignment(walk.AlignHFarVCenter)
 	targetsLabel.SetText(l18n.Sprintf("TCP check &targets:"))
 	layout.SetRange(targetsLabel, walk.Rectangle{0, row, 1, 1})
 
