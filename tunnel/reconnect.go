@@ -7,17 +7,19 @@ package tunnel
 
 import (
 	"bytes"
-	crand "crypto/rand"
 	"context"
+	crand "crypto/rand"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
-	"log"
+	"net"
 	"net/http"
 	"net/netip"
 	"net/url"
 	"os/exec"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -25,6 +27,7 @@ import (
 	"golang.zx2c4.com/wireguard/windows/conf"
 	"golang.zx2c4.com/wireguard/windows/driver"
 	"golang.zx2c4.com/wireguard/windows/reconnect"
+	"golang.zx2c4.com/wireguard/windows/tunnel/winipcfg"
 )
 
 // This file implements runtime endpoint re-resolution, which WireGuard itself
@@ -55,6 +58,21 @@ import (
 // before acting all come from the configuration, and the probe itself lives in
 // the reconnect package so that the tunnel service and the user interface
 // measure the same thing the same way.
+//
+// One more dimension matters on a client that a router does not have: the
+// machine's own uplink comes and goes. Detection above therefore asks two
+// questions rather than one — "is the tunnel carrying traffic" and "is there a
+// network to carry it over" — because while the answer to the second is no,
+// there is nothing the recovery ladder can do except burn its rungs, and there
+// is one thing it must not do: a full-tunnel client whose session is down also
+// has no working DNS, since the interface keeps the resolver configuration and
+// the default route that the dead session no longer serves. Names then cannot
+// be resolved — including the endpoint hostname that would restore the tunnel,
+// and including the names of the resolvers kept as fallbacks — so the outages
+// that take longest to repair are the ones that look least like a tunnel fault
+// and most like a machine with no network. reconnect.CheckUnderlay answers that
+// question without DNS, and the resumption of the uplink is handled as its own
+// event: the interface is re-asserted from the ground up, not just the peer.
 const (
 	// reconnectStartupGrace is how long the watchdog waits before trusting its
 	// own verdict, so that the first handshake is not mistaken for a dead
@@ -95,10 +113,28 @@ const (
 	// consumer firewalls and NATs hold UDP state for — and then rebuilds the
 	// session on a fresh port. It is what the shutdown-to-boot gap did by
 	// accident on the day this feature was designed from a live outage.
-	reconnectSilenceAfter   = 6
-	reconnectSilenceWindow  = 120 * time.Second
+	reconnectSilenceAfter  = 6
+	reconnectSilenceWindow = 120 * time.Second
 	// reconnectHTTPTimeout bounds one DNS-over-HTTPS or webhook request.
 	reconnectHTTPTimeout = 5 * time.Second
+	// reconnectUnderlayTimeout bounds one uplink probe, which is a single TCP
+	// connection attempt to a literal address.
+	reconnectUnderlayTimeout = 3 * time.Second
+	// reconnectUnderlayPoll is how often the uplink is re-checked while it is
+	// known to be gone. That number is the delay between the network coming
+	// back and the tunnel being rebuilt, so it is deliberately short; it is
+	// also the only thing the watchdog does while offline, so it costs
+	// nothing.
+	reconnectUnderlayPoll = 5 * time.Second
+	// reconnectOfflineBlindInterval is the escape hatch for a wrong verdict. If
+	// the uplink probe cannot reach any of its targets while the machine is in
+	// fact online — a firewall that drops the probe addresses, a path that only
+	// allows one resolver — the watchdog would otherwise sit in the offline
+	// state forever and switch its own self-healing off. So a completely
+	// ordinary recovery attempt is made at this cadence even while offline: it
+	// usually fails and costs a lookup, but it means a mistaken verdict delays
+	// recovery by minutes instead of cancelling it.
+	reconnectOfflineBlindInterval = 5 * time.Minute
 )
 
 // configMutationLock serialises writes to a live conf.Config. The same config
@@ -171,6 +207,30 @@ type reconnectWatcher struct {
 	adapter *driver.Adapter
 	config  *conf.Config
 	hosts   map[conf.Key]string
+	// luid identifies the tunnel's own adapter, so that the uplink check can
+	// tell the tunnel apart from the interface that actually carries packets.
+	luid winipcfg.LUID
+	// reassert re-applies everything about the interface below the peer layer:
+	// addresses, routes, metric, MTU and DNS, plus the adapter state. The
+	// recovery ladder on its own only ever rewrites peer configuration, which
+	// cannot repair an interface whose addresses or routes were taken away
+	// while the machine had no network.
+	reassert func() error
+
+	// upstream is the local address of the interface that currently reaches
+	// the internet. Lookups and probes bind to it so that they leave through
+	// that interface instead of being swallowed by the tunnel's default route,
+	// which is dead exactly when those lookups matter.
+	upstream net.IP
+
+	// netMode and netTargets come from ReconnectNetCheck and
+	// ReconnectNetCheckTargets and decide how the machine's own network is
+	// judged. The judgement is immediate: there is no strike counter, because
+	// every signal that would contribute to one has already been combined into
+	// the verdict, and waiting for a second round only delays the one thing
+	// that helps while offline, which is standing still.
+	netMode    string
+	netTargets []string
 
 	probeTarget string
 	method      reconnect.Method
@@ -187,8 +247,9 @@ type reconnectWatcher struct {
 }
 
 // newReconnectWatcher returns a watchdog for whichever peers of config have a
-// hostname endpoint, or nil when there is nothing to watch.
-func newReconnectWatcher(adapter *driver.Adapter, config *conf.Config, hosts map[conf.Key]string) *reconnectWatcher {
+// hostname endpoint, or nil when there is nothing to watch. reassert may be nil,
+// in which case a network that comes back only gets the peer-level rebuild.
+func newReconnectWatcher(adapter *driver.Adapter, config *conf.Config, hosts map[conf.Key]string, luid winipcfg.LUID, reassert func() error) *reconnectWatcher {
 	if adapter == nil || config == nil || len(hosts) == 0 {
 		return nil
 	}
@@ -196,6 +257,10 @@ func newReconnectWatcher(adapter *driver.Adapter, config *conf.Config, hosts map
 		adapter:     adapter,
 		config:      config,
 		hosts:       hosts,
+		luid:        luid,
+		reassert:    reassert,
+		netMode:     reconnect.ParseNetCheckMode(config.Interface.ReconnectNetCheck),
+		netTargets:  parseNetCheckTargets(config.Interface.ReconnectNetCheckTargets),
 		probeTarget: strings.TrimSpace(config.Interface.ReconnectProbe),
 		method:      reconnect.ParseMethod(config.Interface.ReconnectMethod),
 		interval:    reconnect.Interval(config.Interface.ReconnectInterval),
@@ -207,10 +272,35 @@ func newReconnectWatcher(adapter *driver.Adapter, config *conf.Config, hosts map
 	// A probe that is allowed to outlast the interval would keep the loop
 	// permanently busy, so cap it rather than letting a typo do that.
 	if watcher.timeout > watcher.interval {
-		log.Printf("Auto-reconnect: probe timeout reduced from %v to the probe interval of %v", watcher.timeout, watcher.interval)
+		journalf("Auto-reconnect: probe timeout reduced from %v to the probe interval of %v", watcher.timeout, watcher.interval)
 		watcher.timeout = watcher.interval
 	}
 	return watcher
+}
+
+// checkNetwork asks whether the machine has a network at all, in the way the
+// configuration asked for. It is the only place the watchdog asks, so the mode
+// and the targets are applied consistently.
+func (rw *reconnectWatcher) checkNetwork() reconnect.NetVerdict {
+	return reconnect.CheckNetwork(reconnect.NetCheckOptions{
+		Exclude:   rw.luid,
+		Mode:      rw.netMode,
+		Targets:   rw.netTargets,
+		Timeout:   reconnectUnderlayTimeout,
+		Interrupt: rw.stop,
+	})
+}
+
+// parseNetCheckTargets splits the configured target list. Empty means "use the
+// built-in set", which is what an empty configuration key produces.
+func parseNetCheckTargets(list string) []string {
+	var targets []string
+	for _, target := range strings.Split(list, ",") {
+		if target = strings.TrimSpace(target); target != "" {
+			targets = append(targets, target)
+		}
+	}
+	return targets
 }
 
 func (rw *reconnectWatcher) Start() {
@@ -220,11 +310,16 @@ func (rw *reconnectWatcher) Start() {
 			names = append(names, name)
 		}
 	}
+	if rw.netMode == reconnect.NetCheckOff {
+		journalf("Auto-reconnect: the network check is switched off, so every recovery attempt is made even while the machine has no network")
+	} else {
+		journalf("Auto-reconnect: the machine's own network is checked before acting, judged as %q: routing table, gateway ping, TCP and DNS", rw.netMode)
+	}
 	if rw.probeTarget != "" {
-		log.Printf("Auto-reconnect: watching %s, probing %s over %s every %v (timeout %v, %d failures in a row before acting)",
+		journalf("Auto-reconnect: watching %s, probing %s over %s every %v (timeout %v, %d failures in a row before acting)",
 			strings.Join(names, ", "), rw.probeTarget, rw.method, rw.interval, rw.timeout, rw.threshold)
 	} else {
-		log.Printf("Auto-reconnect: watching %s, judging by handshake age every %v (%d failures in a row before acting)",
+		journalf("Auto-reconnect: watching %s, judging by handshake age every %v (%d failures in a row before acting)",
 			strings.Join(names, ", "), rw.interval, rw.threshold)
 	}
 	rw.started = true
@@ -268,6 +363,21 @@ func (rw *reconnectWatcher) run() {
 	// deliberately sends nothing until the deadline passes.
 	var silenceUntil time.Time
 	lastSilenceAttempt := 0
+	// underlayDownSince is non-zero while the machine has no working uplink.
+	// During that time nothing is done to the tunnel: the only thing an
+	// attempt could achieve is to burn through the escalation ladder against a
+	// path that does not exist, and the quiet window would strip the peers just
+	// in time for the network to come back.
+	var underlayDownSince time.Time
+	var lastUnderlayCheck time.Time
+	// lastBlindAttempt paces the blind recovery attempt described at
+	// reconnectOfflineBlindInterval.
+	var lastBlindAttempt time.Time
+	// pendingRebuild marks that the next attempt must be the full one: the
+	// interface re-asserted from the ground up as well as the peer rebuilt on a
+	// fresh source port. It is set by the network coming back, which is the one
+	// event that invalidates everything the ladder assumes about the interface.
+	pendingRebuild := false
 
 	// How long the tunnel has been down, for the same reason the reference
 	// script reports a duration: it is the number you look at afterwards.
@@ -284,9 +394,25 @@ func (rw *reconnectWatcher) run() {
 	for {
 		select {
 		case <-rw.stop:
-			log.Println("Auto-reconnect: stopping watchdog")
+			journalf("Auto-reconnect: stopping watchdog")
 			return
 		case <-ticker.C:
+		}
+
+		// The network is asked about at most once per tick. Both the offline
+		// branch and the branch that acts on the tunnel want the answer, and on
+		// the tick where the network returns they want it in the same breath:
+		// asking twice would double the delay before the tunnel is rebuilt, and
+		// the second answer could disagree with the first for no useful reason.
+		var cachedVerdict *reconnect.NetVerdict
+		network := func() reconnect.NetVerdict {
+			if cachedVerdict != nil {
+				return *cachedVerdict
+			}
+			verdict := rw.checkNetwork()
+			lastUnderlayCheck = time.Now()
+			cachedVerdict = &verdict
+			return verdict
 		}
 
 		if time.Since(startedAt) < reconnectStartupGrace {
@@ -296,9 +422,27 @@ func (rw *reconnectWatcher) run() {
 		states, healthy, detail := rw.inspect()
 		if healthy {
 			if silenceUntil.IsZero() {
-				if streak >= rw.threshold {
-					log.Printf("Auto-reconnect: the tunnel is carrying traffic again after %s down and %d failed checks", sinceDown(), streak)
+				// The tunnel reports healthy while an offline pause is on the
+				// books, which means the offline branch never saw the network
+				// come back: either its verdict was wrong, or the network
+				// returned and the tunnel recovered on its own between checks.
+				// Announce the end of the pause anyway — a NETWORK-DOWN that
+				// was sent must not be left without its pair, or the journal
+				// and the webhook show a hold that never ended.
+				if !underlayDownSince.IsZero() {
+					pause := time.Since(underlayDownSince).Round(time.Second)
+					journalf("Auto-reconnect: the tunnel is healthy again %v after the network was judged down, so the offline pause ends here", pause)
+					postWebhook(rw.config, "NETWORK BACK", fmt.Sprintf("Network was considered down for %s\nThe tunnel recovered without the offline branch seeing the network return", pause))
+					journalEvent("NETWORK-BACK", "down_for", describeSeconds(time.Since(underlayDownSince)), "reason", "the tunnel recovered on its own")
+				}
+				// Keyed off the announcement rather than off the counter: an
+				// outage that went through the offline state, or through the
+				// rebuild that follows it, resets the counter, and the operator
+				// who was told DOWN still needs to be told RECOVERED.
+				if downNotified {
+					journalf("Auto-reconnect: the tunnel is carrying traffic again after %s down", sinceDown())
 					postWebhook(rw.config, "RECOVERED", fmt.Sprintf("Fail Count: %d\nDuration: %s\nDetail: %s", streak, sinceDown(), detail))
+					journalEvent("RECOVERED", "down_for", sinceDown(), "detail", detail)
 				}
 				streak = 0
 				attempts = 0
@@ -312,6 +456,8 @@ func (rw *reconnectWatcher) run() {
 				awaitingOutcome = false
 				downNotified = false
 				downAt = time.Time{}
+				underlayDownSince = time.Time{}
+				pendingRebuild = false
 				continue
 			}
 			// A quiet window is open, which means the driver currently holds
@@ -338,11 +484,11 @@ func (rw *reconnectWatcher) run() {
 
 		streak++
 		if streak < rw.threshold {
-			log.Printf("Auto-reconnect: tunnel looks unhealthy (%d/%d): %s", streak, rw.threshold, detail)
+			journalf("Auto-reconnect: tunnel looks unhealthy (%d/%d): %s", streak, rw.threshold, detail)
 			continue
 		}
 		if streak == rw.threshold {
-			log.Printf("Auto-reconnect: tunnel is down: %s", detail)
+			journalf("Auto-reconnect: tunnel is down: %s", detail)
 			// streak restarts after every attempt, so this branch is reached
 			// again and again during one outage. Only the first one is the
 			// state change, and only it should set the clock the reported
@@ -352,6 +498,7 @@ func (rw *reconnectWatcher) run() {
 				downNotified = true
 				downAt = time.Now()
 				postWebhook(rw.config, "DOWN", fmt.Sprintf("Fail Count: %d\nDetail: %s\nAction: Re-resolving endpoint and reconnecting", streak, detail))
+				journalEvent("DOWN", "after", fmt.Sprintf("%d failed checks", streak), "detail", detail)
 			}
 		}
 		// While a quiet window is open the watchdog deliberately does nothing:
@@ -364,11 +511,102 @@ func (rw *reconnectWatcher) run() {
 				continue
 			}
 			silenceUntil = time.Time{}
-			log.Println("Auto-reconnect: the silence window is over, rebuilding the session on a fresh source port")
+			journalf("Auto-reconnect: the silence window is over, rebuilding the session on a fresh source port")
 		}
+
+		// While the uplink is known to be gone, the only useful thing to do is
+		// watch for it to come back, so that check is not gated by the attempt
+		// backoff: the number that matters is the delay between the network
+		// returning and the tunnel being rebuilt, not how patient the ladder is
+		// with a tunnel that cannot possibly work.
+		if !underlayDownSince.IsZero() {
+			if time.Since(lastUnderlayCheck) < reconnectUnderlayPoll {
+				continue
+			}
+			verdict := network()
+			if !verdict.Up {
+				// The escape hatch: a verdict can be wrong (a firewall that
+				// drops the probe addresses, a network that only answers its own
+				// resolver), and being wrong must not mean self-healing is
+				// switched off until somebody notices. A blind attempt costs one
+				// failed lookup every few minutes.
+				if time.Since(underlayDownSince) >= reconnectOfflineBlindInterval && time.Since(lastBlindAttempt) >= reconnectOfflineBlindInterval {
+					lastBlindAttempt = time.Now()
+					ok, report := rw.recover(states, false, false, false)
+					if ok {
+						journalf("Auto-reconnect: applied an ordinary recovery while the uplink still looks down, in case the probe is what is wrong: %s", report)
+						streak = 0
+					} else {
+						journalf("Auto-reconnect: the blind recovery attempt made while the uplink looks down failed as expected: %s", report)
+					}
+				}
+				continue
+			}
+			journalf("Auto-reconnect: the network is back after %s (%s); rebuilding the tunnel from the interface up",
+				time.Since(underlayDownSince).Round(time.Second), verdict.Detail())
+			postWebhook(rw.config, "NETWORK BACK", fmt.Sprintf("Network was down for %s\n%s\nAction: re-asserting the interface configuration and rebuilding the tunnel",
+				time.Since(underlayDownSince).Round(time.Second), verdict.Detail()))
+			journalEvent("NETWORK-BACK", "down_for", describeSeconds(time.Since(underlayDownSince)), "verdict", verdict.Detail())
+			rw.upstream = verdict.Source
+			underlayDownSince = time.Time{}
+			// The outage that just ended belonged to the network, not to the
+			// tunnel, so the ladder starts over: there is no reason to make a
+			// tunnel that has not been reachable for an hour start at the
+			// seventh rung.
+			streak = 0
+			attempts = 0
+			backoff = reconnectMinBackoff
+			awaitingOutcome = false
+			lastSilenceAttempt = 0
+			pendingRebuild = true
+			lastAttempt = time.Time{}
+		}
+
 		if !lastAttempt.IsZero() && time.Since(lastAttempt) < backoff {
 			continue
 		}
+
+		// About to act on the tunnel, which is where the uplink check belongs
+		// for the first time in an outage: recovery means re-resolving names
+		// and rewriting peer configuration, and on a machine with no network
+		// both are pointless while the DNS lookups that precede them can each
+		// block for several seconds. The probe itself costs one TCP handshake,
+		// so it is repeated on every attempt rather than cached: the machine
+		// losing its network in the middle of an outage is exactly the event
+		// that has to be noticed early.
+		if rw.luid != 0 {
+			verdict := network()
+			if verdict.Up {
+				rw.upstream = verdict.Source
+			} else {
+				// The verdict is acted on immediately. Waiting for a second
+				// round used to be the guard against a single flaky probe, but
+				// that guard now lives inside the verdict: several independent
+				// signals, combined so that one of them working keeps the
+				// watchdog healing. Waiting on top of that only delays the one
+				// thing that helps while offline, which is standing still.
+				underlayDownSince = time.Now()
+				if !silenceUntil.IsZero() {
+					// A quiet window cannot expire state on a path that is
+					// not there, and leaving the peers stripped while
+					// offline would make the rebuild wait for a window that
+					// has nothing left to achieve. The rebuild that follows
+					// the network coming back re-adds the peers anyway.
+					silenceUntil = time.Time{}
+					journalf("Auto-reconnect: dropping the silence window because the network is gone; the rebuild after it returns re-adds the peers")
+				}
+				pendingRebuild = true
+				journalf("Auto-reconnect: the machine has no working network (%s), so the tunnel is left alone until it comes back", verdict.Detail())
+				postWebhook(rw.config, "NETWORK DOWN", fmt.Sprintf("%s\nMode: %s\nFail Count: %d\nAction: holding the tunnel until the network returns; no recovery attempts while offline", verdict.Detail(), verdict.Mode, streak))
+				journalEvent("NETWORK-DOWN", "mode", verdict.Mode, "verdict", verdict.Detail())
+				streak = 0
+				attempts = 0
+				backoff = reconnectMinBackoff
+				awaitingOutcome = false
+				continue
+			}
+		}
+
 		lastAttempt = time.Now()
 		attempts++
 		// The escalation the reference script uses, plus two rungs it cannot
@@ -380,6 +618,45 @@ func (rw *reconnectWatcher) run() {
 		// could mimic until now.
 		force := attempts > 1
 		rotatePort := attempts > reconnectPortRotateAfter
+
+		// The full rung: the network came back, so re-assert everything the
+		// outage could have taken away. The peer-level ladder below assumes the
+		// interface is intact — that its addresses, routes and DNS survived —
+		// which is precisely what a long outage tends to break: Windows can
+		// drop the address configuration of an adapter whose network went away,
+		// take the adapter down, and leave the routing table to be rebuilt
+		// around it. Rewriting peer configuration in that state succeeds and
+		// changes nothing, which is how a tunnel stays down while the log says
+		// the endpoint was re-applied successfully.
+		if pendingRebuild {
+			pendingRebuild = false
+			force, rotatePort = true, true
+			report := "the interface configuration was re-asserted"
+			if rw.reassert != nil {
+				if err := rw.reassert(); err != nil {
+					report = "re-asserting the interface configuration failed: " + err.Error()
+					journalf("Auto-reconnect: %s", report)
+				} else {
+					journalf("Auto-reconnect: addresses, routes, DNS and the adapter state were re-applied")
+				}
+			}
+			ok, recoverReport := rw.recover(states, force, rotatePort, false)
+			if ok {
+				journalf("Auto-reconnect: tunnel rebuilt after the network returned, waiting for a handshake")
+				journalEvent("REBUILD", "interface", report, "peers", recoverReport)
+				awaitingOutcome = true
+				postWebhook(rw.config, "RECOVERY ATTEMPTED", fmt.Sprintf("%s\n%s\nRebuilt the peer on a fresh source port after the network returned\nFail Count: %d\nDuration: %s", report, recoverReport, streak, sinceDown()))
+				streak = 0
+				continue
+			}
+			backoff *= 2
+			if backoff > reconnectMaxBackoff {
+				backoff = reconnectMaxBackoff
+			}
+			journalf("Auto-reconnect: rebuilding the tunnel after the network returned failed, next attempt in %v: %s", backoff, recoverReport)
+			postWebhook(rw.config, "FAILED", fmt.Sprintf("%s\n%s\nNext attempt in: %v\nDuration: %s", report, recoverReport, backoff, sinceDown()))
+			continue
+		}
 
 		// Enough rotations have failed that the path is wedged beyond a single
 		// dead tuple. Strip the peers, let the path forget everything, and
@@ -393,12 +670,19 @@ func (rw *reconnectWatcher) run() {
 			okStrip, stripReport := rw.recover(states, false, false, true)
 			if okStrip {
 				silenceUntil = time.Now().Add(reconnectSilenceWindow)
-				log.Printf("Auto-reconnect: %d consecutive attempts with rotated ports did not help; going quiet for %v so the path's UDP state expires, then rebuilding", attempts-1, reconnectSilenceWindow)
+				journalf("Auto-reconnect: %d consecutive attempts with rotated ports did not help; going quiet for %v so the path's UDP state expires, then rebuilding", attempts-1, reconnectSilenceWindow)
+				journalEvent("SILENCE", "after", fmt.Sprintf("%d attempts", attempts-1), "window", reconnectSilenceWindow.String())
 				resyncSystemClock()
 				// Report the streak before clearing it. During the window the
 				// health checks keep failing (there is no peer to pass traffic
 				// through), which is expected and harmless: nothing is sent.
-				awaitingOutcome = true
+				// No awaitingOutcome here, on purpose: that flag means "the
+				// last write did not help, grow the patience", but during the
+				// window no write is looking for an outcome — the only thing
+				// being waited out is the window itself, and doubling the
+				// backoff on every check inside it would just hand the rebuild
+				// a maxed-out backoff it did nothing to earn. The rebuild the
+				// window ends with sets the flag itself.
 				postWebhook(rw.config, "RECOVERY ATTEMPTED", fmt.Sprintf("%s\nGoing quiet for %v to expire the path's UDP state\nFail Count: %d\nDuration: %s", stripReport, reconnectSilenceWindow, streak, sinceDown()))
 				streak = 0
 				continue
@@ -406,18 +690,19 @@ func (rw *reconnectWatcher) run() {
 			// Stripping the peers failed, which is itself diagnostic: fall
 			// through to an ordinary attempt and try the quiet window again
 			// after another full round of rotations.
-			log.Printf("Auto-reconnect: unable to strip the peers for the silence window, continuing with ordinary attempts: %s", stripReport)
+			journalf("Auto-reconnect: unable to strip the peers for the silence window, continuing with ordinary attempts: %s", stripReport)
 		}
 
 		ok, report := rw.recover(states, force, rotatePort, false)
 		if ok {
 			if rotatePort {
-				log.Printf("Auto-reconnect: endpoint re-applied on a new source port, waiting for a handshake")
+				journalf("Auto-reconnect: endpoint re-applied on a new source port, waiting for a handshake")
 			} else if force {
-				log.Printf("Auto-reconnect: endpoint re-applied and the peer rebuilt from scratch, waiting for a handshake")
+				journalf("Auto-reconnect: endpoint re-applied and the peer rebuilt from scratch, waiting for a handshake")
 			} else {
-				log.Printf("Auto-reconnect: endpoint re-applied, waiting for a handshake")
+				journalf("Auto-reconnect: endpoint re-applied, waiting for a handshake")
 			}
+			journalEvent("ATTEMPT", "n", strconv.Itoa(attempts), "force", strconv.FormatBool(force), "rotate_port", strconv.FormatBool(rotatePort), "result", report)
 			// Report the streak before clearing it, and leave the backoff alone
 			// until the next check says whether this attempt worked. streak
 			// restarts so the new session gets a full threshold of checks to
@@ -434,7 +719,8 @@ func (rw *reconnectWatcher) run() {
 		if backoff > reconnectMaxBackoff {
 			backoff = reconnectMaxBackoff
 		}
-		log.Printf("Auto-reconnect: recovery failed, next attempt in %v: %s", backoff, report)
+		journalf("Auto-reconnect: recovery failed, next attempt in %v: %s", backoff, report)
+		journalEvent("ATTEMPT-FAILED", "n", strconv.Itoa(attempts), "next_in", backoff.String(), "detail", report)
 		postWebhook(rw.config, "FAILED", fmt.Sprintf("Detail: %s\nFail Count: %d\nNext attempt in: %v\nDuration: %s", report, streak, backoff, sinceDown()))
 	}
 }
@@ -448,6 +734,16 @@ func (rw *reconnectWatcher) inspect() ([]reconnectPeerState, bool, string) {
 		return nil, false, fmt.Sprintf("cannot read the driver configuration: %v", err)
 	}
 	probe := rw.probeTarget
+	// With a probe, the question is asked of the network once per check, not
+	// once per peer: the probe target is a fixed endpoint, so N monitored
+	// peers would otherwise mean N probes and N times the timeout spent
+	// re-measuring the same thing. The verdict the probe produces is the same
+	// for every peer; the peers only differ in how their handshake state
+	// explains a failure.
+	probeResult := reconnect.Result{}
+	if probe != "" {
+		probeResult = reconnect.Probe(rw.method, probe, rw.timeout)
+	}
 	monitored := 0
 	for i := range rw.config.Peers {
 		peer := &rw.config.Peers[i]
@@ -468,17 +764,16 @@ func (rw *reconnectWatcher) inspect() ([]reconnectPeerState, bool, string) {
 		}
 
 		if probe != "" {
-			result := reconnect.Probe(rw.method, probe, rw.timeout)
-			if !result.Healthy() {
+			if !probeResult.Healthy() {
 				// A fresh handshake changes the meaning of the failure: the
 				// tunnel itself is up, so endpoint surgery on our side has
 				// nothing to fix. Name that in the detail so the log and the
 				// webhook point at the probe target or the far end instead of
 				// inviting another round of endpoint recovery.
 				if state.hasHandshake() && time.Since(state.lastHandshake) < reconnect.HandshakeThreshold(state.persistentKeepalive) {
-					return states, false, fmt.Sprintf("probe %s failed: %v (the handshake with %s is fresh, so the tunnel itself is up and the failure is beyond it)", probe, result.Err, host)
+					return states, false, fmt.Sprintf("probe %s failed: %v (the handshake with %s is fresh, so the tunnel itself is up and the failure is beyond it)", probe, probeResult.Err, host)
 				}
-				return states, false, fmt.Sprintf("probe %s failed: %v", probe, result.Err)
+				return states, false, fmt.Sprintf("probe %s failed: %v", probe, probeResult.Err)
 			}
 			continue
 		}
@@ -486,7 +781,7 @@ func (rw *reconnectWatcher) inspect() ([]reconnectPeerState, bool, string) {
 		if state.persistentKeepalive == 0 {
 			if !rw.warnedNoKeepalive {
 				rw.warnedNoKeepalive = true
-				log.Printf("Auto-reconnect: cannot judge %s by handshake age because PersistentKeepalive is not set on the peer; set PersistentKeepalive, or set ReconnectProbe, to make the watchdog effective", host)
+				journalf("Auto-reconnect: cannot judge %s by handshake age because PersistentKeepalive is not set on the peer; set PersistentKeepalive, or set ReconnectProbe, to make the watchdog effective", host)
 			}
 			continue
 		}
@@ -550,7 +845,7 @@ func (rw *reconnectWatcher) recover(states []reconnectPeerState, force, rotatePo
 		if err != nil {
 			return false, "unable to remove the peers for the silence window: " + err.Error()
 		}
-		log.Println("Auto-reconnect: peers removed, the UDP socket goes quiet so the path's state can expire")
+		journalf("Auto-reconnect: peers removed, the UDP socket goes quiet so the path's state can expire")
 		return true, "peers removed so every stateful device on the path ages out its UDP state"
 	}
 	resolved := make(map[conf.Key]string, len(rw.hosts))
@@ -566,13 +861,13 @@ func (rw *reconnectWatcher) recover(states []reconnectPeerState, force, rotatePo
 				current = states[j].endpointHost
 			}
 		}
-		address, method, err := resolveEndpointHost(host, current)
+		address, method, err := resolveEndpointHost(host, current, rw.upstream)
 		if err != nil {
 			if report.Len() > 0 {
 				report.WriteByte('\n')
 			}
 			fmt.Fprintf(&report, "%s: %v", host, err)
-			log.Printf("Auto-reconnect: every resolution method failed for %s: %v", host, err)
+			journalf("Auto-reconnect: every resolution method failed for %s: %v", host, err)
 			continue
 		}
 		resolved[peer.PublicKey] = address
@@ -581,10 +876,10 @@ func (rw *reconnectWatcher) recover(states []reconnectPeerState, force, rotatePo
 		}
 		if address == current {
 			fmt.Fprintf(&report, "%s: still %s (via %s), re-applying to force a new handshake", host, address, method)
-			log.Printf("Auto-reconnect: %s still resolves to %s (via %s), re-applying the endpoint to force a new handshake", host, address, method)
+			journalf("Auto-reconnect: %s still resolves to %s (via %s), re-applying the endpoint to force a new handshake", host, address, method)
 		} else {
 			fmt.Fprintf(&report, "%s: %s -> %s (via %s)", host, describeEndpoint(current), address, method)
-			log.Printf("Auto-reconnect: %s moved from %s to %s (via %s), re-applying the endpoint", host, describeEndpoint(current), address, method)
+			journalf("Auto-reconnect: %s moved from %s to %s (via %s), re-applying the endpoint", host, describeEndpoint(current), address, method)
 		}
 	}
 	if len(resolved) == 0 {
@@ -595,18 +890,18 @@ func (rw *reconnectWatcher) recover(states []reconnectPeerState, force, rotatePo
 	}
 	if force {
 		report.WriteString("\nrebuilt the peer from scratch instead of updating it in place")
-		log.Println("Auto-reconnect: rebuilding the peer from scratch")
+		journalf("Auto-reconnect: rebuilding the peer from scratch")
 	}
 	var newPort uint16
 	if rotatePort {
 		port, err := randomListenPort(rw.config.Interface.ListenPort)
 		if err != nil {
 			report.WriteString("\nlisten port rotation skipped: " + err.Error())
-			log.Printf("Auto-reconnect: unable to pick a new listen port: %v", err)
+			journalf("Auto-reconnect: unable to pick a new listen port: %v", err)
 		} else {
 			newPort = port
 			fmt.Fprintf(&report, "\nlisten port rotated from %d to %d to escape a stale mapping on the path", rw.config.Interface.ListenPort, port)
-			log.Printf("Auto-reconnect: rotating the listen port from %d to %d, the path holds a dead mapping for the old one", rw.config.Interface.ListenPort, port)
+			journalf("Auto-reconnect: rotating the listen port from %d to %d, the path holds a dead mapping for the old one", rw.config.Interface.ListenPort, port)
 		}
 	}
 
@@ -644,8 +939,20 @@ func describeEndpoint(host string) string {
 }
 
 // resolveEndpointHost resolves host through the system resolver and then through
-// two independent HTTP resolvers, mirroring the fallback chain the reference
+// three independent resolvers, mirroring the fallback chain the reference
 // script uses.
+//
+// The chain is DNS-free from the second rung on, and that is not a detail: on a
+// full-tunnel client the machine's DNS configuration points into the tunnel
+// whenever the session is down, so the system resolver is broken at exactly the
+// moment it is needed. Falling back to a resolver that is addressed by name —
+// DoH at https://dns.alidns.com, or ip-api.com — inherits the same broken
+// lookup and deadlocks: names cannot be resolved because the tunnel is down,
+// and the tunnel cannot be brought back because the name cannot be resolved.
+// A short outage hides the deadlock because the resolver cache still has an
+// answer; a long one is where it bites. So the rungs that matter address their
+// resolver by literal IP, and bind the socket to the uplink's own address so
+// the query cannot be routed back into the dead tunnel by its default route.
 //
 // current is the address the tunnel is already using, and it is known to be
 // broken: the watchdog only gets this far after the tunnel stopped passing
@@ -655,12 +962,12 @@ func describeEndpoint(host string) string {
 // returns an outdated value. So stopping at the first resolver that succeeds
 // would stop at precisely the cache that needs to be bypassed, which is the
 // opposite of what the fallbacks are for. Every resolver is asked instead, an
-// address other than current is preferred, and because the three keep
+// address other than current is preferred, and because the resolvers keep
 // independent caches, whichever expires first is the one that finds the new
 // address.
-func resolveEndpointHost(host, current string) (address string, method string, err error) {
+func resolveEndpointHost(host, current string, source net.IP) (address string, method string, err error) {
 	if err := conf.FlushResolverCache(); err != nil {
-		log.Printf("Auto-reconnect: unable to flush the DNS resolver cache: %v", err)
+		journalf("Auto-reconnect: unable to flush the DNS resolver cache: %v", err)
 	}
 
 	resolvers := []struct {
@@ -668,15 +975,25 @@ func resolveEndpointHost(host, current string) (address string, method string, e
 		lookup func(string) ([]string, error)
 	}{
 		{"system resolver", conf.ResolveHostnameCandidates},
-		{"DNS over HTTPS", resolveViaDoH},
-		{"ip-api.com over plain HTTP", resolveViaIPAPI},
+		{"public DNS over UDP", func(host string) ([]string, error) {
+			// A UDP round trip, not an HTTP request: three seconds per server
+			// bounds this rung at twelve seconds worst case, and the run only
+			// gets that far when the machine's own resolver is broken.
+			return reconnect.ResolveOverPlainDNS(host, source, reconnectUnderlayTimeout)
+		}},
+		{"DNS over HTTPS", func(host string) ([]string, error) {
+			return resolveViaDoH(host, source)
+		}},
+		{"ip-api.com over plain HTTP", func(host string) ([]string, error) {
+			return resolveViaIPAPI(host, source)
+		}},
 	}
 
 	var staleAddress, staleMethod string
 	for _, resolver := range resolvers {
 		candidates, lookupErr := resolver.lookup(host)
 		if lookupErr != nil {
-			log.Printf("Auto-reconnect: the %s lookup failed for %s: %v", resolver.name, host, lookupErr)
+			journalf("Auto-reconnect: the %s lookup failed for %s: %v", resolver.name, host, lookupErr)
 			continue
 		}
 		found := ""
@@ -692,7 +1009,7 @@ func resolveEndpointHost(host, current string) (address string, method string, e
 		if len(candidates) > 0 && staleAddress == "" {
 			staleAddress, staleMethod = candidates[0], resolver.name
 		}
-		log.Printf("Auto-reconnect: the %s still returns the address the tunnel is already using, so asking the next resolver", resolver.name)
+		journalf("Auto-reconnect: the %s still returns the address the tunnel is already using, so asking the next resolver", resolver.name)
 	}
 
 	if staleAddress != "" {
@@ -700,18 +1017,55 @@ func resolveEndpointHost(host, current string) (address string, method string, e
 		// DNS record has most likely not been updated yet. Hand that address
 		// back anyway: re-applying it forces a fresh handshake, which repairs
 		// the case where the session and not the address was the problem.
-		log.Printf("Auto-reconnect: no resolver has a different address for %s, so the DNS record has probably not been updated yet", host)
+		journalf("Auto-reconnect: no resolver has a different address for %s, so the DNS record has probably not been updated yet", host)
 		return staleAddress, staleMethod, nil
 	}
-	return "", "", errors.New("the system resolver, DNS over HTTPS and ip-api.com all failed")
+	return "", "", errors.New("the system resolver, public DNS over UDP, DNS over HTTPS and ip-api.com all failed")
 }
 
-// resolveViaDoH asks AliDNS over HTTPS. The request goes to a fixed public
-// resolver rather than to whatever the machine has configured, which is the
-// point: it is an independent cache, and it is reached over the physical link
-// because the tunnel carries only the configured AllowedIPs.
-func resolveViaDoH(host string) ([]string, error) {
-	client := &http.Client{Timeout: reconnectHTTPTimeout}
+// resolveViaDoH asks AliDNS over HTTPS at a literal address. The request goes
+// to a fixed public resolver rather than to whatever the machine has
+// configured, which is the point: it is an independent cache, and addressing it
+// by IP keeps the request from depending on the system resolver that a dead
+// full-tunnel session has taken down with it.
+//
+// If the literal address is unreachable — a network that only allows its own
+// resolver, an IPv6-only path — the same query is retried against the name, and
+// that attempt only works when the machine's own resolution does.
+func resolveViaDoH(host string, source net.IP) ([]string, error) {
+	addresses, pinnedErr := doHLookup(host, source, "223.5.5.5:443")
+	if pinnedErr == nil {
+		return addresses, nil
+	}
+	addresses, err := doHLookup(host, source, "")
+	if err == nil {
+		return addresses, nil
+	}
+	return nil, fmt.Errorf("%v; addressing it by name instead failed too: %v", pinnedErr, err)
+}
+
+// doHLookup performs the query, pinning the connection to pinned when it is not
+// empty. Pinning is done in DialContext rather than in the URL so that the
+// certificate and the Host header still name dns.alidns.com, which is what the
+// server presents.
+func doHLookup(host string, source net.IP, pinned string) ([]string, error) {
+	dialer := &net.Dialer{Timeout: reconnectHTTPTimeout}
+	if source != nil {
+		dialer.LocalAddr = &net.TCPAddr{IP: source}
+	}
+	transport := &http.Transport{
+		TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS12},
+	}
+	if pinned != "" {
+		transport.DialContext = func(ctx context.Context, network, _ string) (net.Conn, error) {
+			return dialer.DialContext(ctx, network, pinned)
+		}
+		transport.TLSClientConfig.ServerName = "dns.alidns.com"
+	} else {
+		transport.DialContext = dialer.DialContext
+	}
+	defer transport.CloseIdleConnections()
+	client := &http.Client{Timeout: reconnectHTTPTimeout, Transport: transport}
 	request, err := http.NewRequest(http.MethodGet, "https://dns.alidns.com/resolve?name="+url.QueryEscape(host)+"&type=A", nil)
 	if err != nil {
 		return nil, err
@@ -759,10 +1113,18 @@ func resolveViaDoH(host string) ([]string, error) {
 
 // resolveViaIPAPI asks ip-api.com, which resolves the name with its own
 // resolver and answers with the address rather than with the name. It is the
-// last resort: plain HTTP, and a third cache that is independent of both the
-// machine's resolver and AliDNS.
-func resolveViaIPAPI(host string) ([]string, error) {
-	client := &http.Client{Timeout: reconnectHTTPTimeout}
+// last resort: plain HTTP, and a fourth cache that is independent of the
+// machine's resolver and of AliDNS. It is the only rung that still needs the
+// system resolver to reach it, which is why it sits at the end of the chain;
+// the socket is bound to the uplink's address so that at least the route
+// cannot send it into the dead tunnel.
+func resolveViaIPAPI(host string, source net.IP) ([]string, error) {
+	dialer := &net.Dialer{Timeout: reconnectHTTPTimeout}
+	if source != nil {
+		dialer.LocalAddr = &net.TCPAddr{IP: source}
+	}
+	client := &http.Client{Timeout: reconnectHTTPTimeout, Transport: &http.Transport{DialContext: dialer.DialContext}}
+	defer client.CloseIdleConnections()
 	response, err := client.Get("http://ip-api.com/line/" + url.PathEscape(host) + "?fields=query")
 	if err != nil {
 		return nil, err
@@ -830,10 +1192,10 @@ func resyncSystemClock() {
 	output, err := cmd.CombinedOutput()
 	text := strings.TrimSpace(string(output))
 	if err != nil {
-		log.Printf("Auto-reconnect: the best-effort time resync failed: %v (%s)", err, text)
+		journalf("Auto-reconnect: the best-effort time resync failed: %v (%s)", err, text)
 		return
 	}
-	log.Printf("Auto-reconnect: best-effort time resync: %s", text)
+	journalf("Auto-reconnect: best-effort time resync: %s", text)
 }
 
 // postWebhook reports a state change to ReconnectWebhook when one is
@@ -850,18 +1212,18 @@ func postWebhook(config *conf.Config, status, detail string) {
 		"text":    map[string]string{"content": content},
 	})
 	if err != nil {
-		log.Printf("Auto-reconnect: unable to encode the webhook payload: %v", err)
+		journalf("Auto-reconnect: unable to encode the webhook payload: %v", err)
 		return
 	}
 	client := &http.Client{Timeout: reconnectHTTPTimeout}
 	response, err := client.Post(endpoint, "application/json", bytes.NewReader(payload))
 	if err != nil {
-		log.Printf("Auto-reconnect: unable to post to the webhook: %v", err)
+		journalf("Auto-reconnect: unable to post to the webhook: %v", err)
 		return
 	}
 	io.Copy(io.Discard, io.LimitReader(response.Body, 1<<12))
 	response.Body.Close()
 	if response.StatusCode < 200 || response.StatusCode > 299 {
-		log.Printf("Auto-reconnect: the webhook answered %s", response.Status)
+		journalf("Auto-reconnect: the webhook answered %s", response.Status)
 	}
 }

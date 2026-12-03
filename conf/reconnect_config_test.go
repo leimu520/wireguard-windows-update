@@ -23,6 +23,8 @@ ReconnectInterval = 15
 ReconnectTimeout = 2
 ReconnectThreshold = 5
 ReconnectWebhook = https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=00000000-0000-0000-0000-000000000000
+ReconnectNetCheck = any
+ReconnectNetCheckTargets = 223.5.5.5:443, 1.1.1.1:443
 
 [Peer]
 PublicKey = xTIBA5rboUvnH4htodjb6e697QjLERt1NAB4mZqp8Dg=
@@ -42,14 +44,16 @@ func TestFromDriverConfigurationKeepsReconnectSettings(t *testing.T) {
 	stored := &Config{
 		Name: "HOME",
 		Interface: Interface{
-			Addresses:          nil,
-			AutoReconnectOff:   true,
-			ReconnectMethod:    "tcp",
-			ReconnectProbe:     "10.122.10.1:80",
-			ReconnectInterval:  10,
-			ReconnectTimeout:   4,
-			ReconnectThreshold: 5,
-			ReconnectWebhook:   "https://example.invalid/hook",
+			Addresses:                nil,
+			AutoReconnectOff:         true,
+			ReconnectMethod:          "tcp",
+			ReconnectProbe:           "10.122.10.1:80",
+			ReconnectInterval:        10,
+			ReconnectTimeout:         4,
+			ReconnectThreshold:       5,
+			ReconnectWebhook:         "https://example.invalid/hook",
+			ReconnectNetCheck:        "any",
+			ReconnectNetCheckTargets: "223.5.5.5:443, 1.1.1.1:443",
 		},
 	}
 
@@ -79,6 +83,12 @@ func TestFromDriverConfigurationKeepsReconnectSettings(t *testing.T) {
 	if got.ReconnectWebhook != stored.Interface.ReconnectWebhook {
 		t.Errorf("ReconnectWebhook: got %q, want %q", got.ReconnectWebhook, stored.Interface.ReconnectWebhook)
 	}
+	if got.ReconnectNetCheck != stored.Interface.ReconnectNetCheck {
+		t.Errorf("ReconnectNetCheck: got %q, want %q", got.ReconnectNetCheck, stored.Interface.ReconnectNetCheck)
+	}
+	if got.ReconnectNetCheckTargets != stored.Interface.ReconnectNetCheckTargets {
+		t.Errorf("ReconnectNetCheckTargets: got %q, want %q", got.ReconnectNetCheckTargets, stored.Interface.ReconnectNetCheckTargets)
+	}
 }
 
 func TestReconnectConfigParsing(t *testing.T) {
@@ -94,6 +104,8 @@ func TestReconnectConfigParsing(t *testing.T) {
 	equal(t, uint16(2), c.Interface.ReconnectTimeout)
 	equal(t, uint16(5), c.Interface.ReconnectThreshold)
 	equal(t, "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=00000000-0000-0000-0000-000000000000", c.Interface.ReconnectWebhook)
+	equal(t, "any", c.Interface.ReconnectNetCheck)
+	equal(t, "223.5.5.5:443, 1.1.1.1:443", c.Interface.ReconnectNetCheckTargets)
 
 	serialized := c.ToWgQuick()
 	for _, want := range []string{
@@ -104,6 +116,8 @@ func TestReconnectConfigParsing(t *testing.T) {
 		"ReconnectTimeout = 2\n",
 		"ReconnectThreshold = 5\n",
 		"ReconnectWebhook = https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=00000000-0000-0000-0000-000000000000\n",
+		"ReconnectNetCheck = any\n",
+		"ReconnectNetCheckTargets = 223.5.5.5:443, 1.1.1.1:443\n",
 	} {
 		if !strings.Contains(serialized, want) {
 			t.Errorf("serialized config missing %q in:\n%s", want, serialized)
@@ -133,9 +147,11 @@ func TestReconnectConfigDefaultsAreInvisible(t *testing.T) {
 	equal(t, uint16(0), c.Interface.ReconnectTimeout)
 	equal(t, uint16(0), c.Interface.ReconnectThreshold)
 	equal(t, "", c.Interface.ReconnectWebhook)
+	equal(t, "", c.Interface.ReconnectNetCheck)
+	equal(t, "", c.Interface.ReconnectNetCheckTargets)
 
 	serialized := c.ToWgQuick()
-	for _, unwanted := range []string{"AutoReconnect", "ReconnectMethod", "ReconnectProbe", "ReconnectInterval", "ReconnectTimeout", "ReconnectThreshold", "ReconnectWebhook"} {
+	for _, unwanted := range []string{"AutoReconnect", "ReconnectMethod", "ReconnectProbe", "ReconnectInterval", "ReconnectTimeout", "ReconnectThreshold", "ReconnectWebhook", "ReconnectNetCheck"} {
 		if strings.Contains(serialized, unwanted) {
 			t.Errorf("serialized config unexpectedly mentions %q in:\n%s", unwanted, serialized)
 		}
@@ -158,6 +174,7 @@ func TestReconnectConfigRejectsInvalidValues(t *testing.T) {
 		"ReconnectThreshold = 0",
 		"ReconnectWebhook = nope",
 		"ReconnectWebhook = ftp://example.com/hook",
+		"ReconnectNetCheck = maybe",
 	} {
 		input := "[Interface]\nPrivateKey = yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk=\n" + key + "\n"
 		if _, err := FromWgQuick(input, "test"); err == nil {

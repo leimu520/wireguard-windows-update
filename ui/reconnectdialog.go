@@ -31,16 +31,24 @@ type reconnectSettings struct {
 	interval  time.Duration
 	timeout   time.Duration
 	threshold int
+	// netMode is all, any or off; netEnabled is the same thing as a boolean so
+	// that the wording below does not have to compare strings.
+	netMode    string
+	netEnabled bool
+	netTargets string
 }
 
 func settingsFromConfig(c *conf.Config) reconnectSettings {
 	return reconnectSettings{
-		enabled:   !c.Interface.AutoReconnectOff,
-		method:    reconnect.ParseMethod(c.Interface.ReconnectMethod),
-		target:    strings.TrimSpace(c.Interface.ReconnectProbe),
-		interval:  reconnect.Interval(c.Interface.ReconnectInterval),
-		timeout:   reconnect.Timeout(c.Interface.ReconnectTimeout),
-		threshold: reconnect.Threshold(c.Interface.ReconnectThreshold),
+		enabled:    !c.Interface.AutoReconnectOff,
+		method:     reconnect.ParseMethod(c.Interface.ReconnectMethod),
+		target:     strings.TrimSpace(c.Interface.ReconnectProbe),
+		interval:   reconnect.Interval(c.Interface.ReconnectInterval),
+		timeout:    reconnect.Timeout(c.Interface.ReconnectTimeout),
+		threshold:  reconnect.Threshold(c.Interface.ReconnectThreshold),
+		netMode:    reconnect.ParseNetCheckMode(c.Interface.ReconnectNetCheck),
+		netEnabled: reconnect.NetCheckEnabled(c.Interface.ReconnectNetCheck),
+		netTargets: c.Interface.ReconnectNetCheckTargets,
 	}
 }
 
@@ -73,6 +81,9 @@ type reconnectStatusDialog struct {
 	result    *walk.LineEdit
 	latency   *walk.LineEdit
 	failures  *walk.LineEdit
+	netCheck  *walk.LineEdit
+	network   *walk.LineEdit
+	netDetail *walk.LineEdit
 
 	footer *walk.TextLabel
 
@@ -143,7 +154,7 @@ func newReconnectStatusDialog(owner walk.Form, tunnel *manager.Tunnel) (*reconne
 	layout.SetMargins(walk.Margins{10, 10, 10, 10})
 	layout.SetColumnStretchFactor(1, 3)
 	dlg.SetLayout(layout)
-	dlg.SetMinMaxSize(walk.Size{480, 300}, walk.Size{0, 0})
+	dlg.SetMinMaxSize(walk.Size{560, 380}, walk.Size{0, 0})
 
 	row := 0
 	for _, item := range []struct {
@@ -163,6 +174,9 @@ func newReconnectStatusDialog(owner walk.Form, tunnel *manager.Tunnel) (*reconne
 		{l18n.Sprintf("Probe result:"), &dlg.result},
 		{l18n.Sprintf("Latency:"), &dlg.latency},
 		{l18n.Sprintf("Failures in a row:"), &dlg.failures},
+		{l18n.Sprintf("Network check:"), &dlg.netCheck},
+		{l18n.Sprintf("Network:"), &dlg.network},
+		{l18n.Sprintf("Network detail:"), &dlg.netDetail},
 		{l18n.Sprintf("Assessment:"), &dlg.verdict},
 	} {
 		value, err := dlg.addRow(layout, row, item.caption)
@@ -190,12 +204,23 @@ func newReconnectStatusDialog(owner walk.Form, tunnel *manager.Tunnel) (*reconne
 	buttons.SetLayout(walk.NewHBoxLayout())
 	buttons.Layout().SetMargins(walk.Margins{})
 
+	// Bottom left, before the probe button: this is the question people ask
+	// right after looking at the numbers above it.
+	diagnosticsButton, err := walk.NewPushButton(buttons)
+	if err != nil {
+		return nil, err
+	}
+	diagnosticsButton.SetText(l18n.Sprintf("&View log"))
+	diagnosticsButton.SetToolTipText(l18n.Sprintf("Shows this feature's own log for this tunnel: what the watchdog decided and why, with the state of the machine's network at each decision. It is written beside the shared log but kept separate from it, so a long outage can still be explained afterwards."))
+	diagnosticsButton.Clicked().Attach(dlg.viewLog)
+
 	refreshButton, err := walk.NewPushButton(buttons)
 	if err != nil {
 		return nil, err
 	}
 	refreshButton.SetText(l18n.Sprintf("&Probe now"))
 	refreshButton.Clicked().Attach(dlg.refreshNow)
+
 	walk.NewHSpacer(buttons)
 	closeButton, err := walk.NewPushButton(buttons)
 	if err != nil {
@@ -233,6 +258,14 @@ func (dlg *reconnectStatusDialog) fillSettings() {
 	dlg.interval.SetText(fmt.Sprintf("%v", dlg.setting.interval))
 	dlg.timeout.SetText(fmt.Sprintf("%v", dlg.setting.timeout))
 	dlg.threshold.SetText(strconv.Itoa(dlg.setting.threshold))
+	switch dlg.setting.netMode {
+	case reconnect.NetCheckOff:
+		dlg.netCheck.SetText(l18n.Sprintf("off, every attempt is made"))
+	case reconnect.NetCheckAny:
+		dlg.netCheck.SetText(l18n.Sprintf("on, any failing check means the network is down"))
+	default:
+		dlg.netCheck.SetText(l18n.Sprintf("on, all checks have to fail"))
+	}
 }
 
 func (dlg *reconnectStatusDialog) stopped() bool {
@@ -264,12 +297,41 @@ func (dlg *reconnectStatusDialog) refreshNow() {
 	go dlg.refreshOnce()
 }
 
+// viewLog opens the feature's log for this tunnel.
+func (dlg *reconnectStatusDialog) viewLog() {
+	runDiagnosticsDialog(dlg, dlg.tunnel.Name)
+}
+
 func (dlg *reconnectStatusDialog) refreshOnce() {
 	var result reconnect.Result
 	if dlg.setting.target != "" {
 		result = reconnect.Probe(dlg.setting.method, dlg.setting.target, dlg.setting.timeout)
 	} else {
 		result = reconnect.Result{Err: errors.New(l18n.Sprintf("no probe target is configured"))}
+	}
+	// The network check runs here rather than being read out of the service,
+	// for the same reason the probe does: both sides call into the same
+	// package, so the sentence on screen describes the same thing the service
+	// is acting on. A tunnel that is down while the machine has no network is
+	// the case this exists to make visible — otherwise the honest reading of
+	// "the service is re-resolving the endpoint" is a guess that looks like a
+	// stall.
+	var network reconnect.NetVerdict
+	if dlg.setting.enabled && dlg.setting.netEnabled {
+		// The probe timeout is the right budget for a single signal, but the
+		// check has several; an operator who set the probe timeout to 30
+		// seconds should not make this dialog take two minutes to refresh.
+		netTimeout := dlg.setting.timeout
+		if netTimeout > 3*time.Second {
+			netTimeout = 3 * time.Second
+		}
+		network = reconnect.CheckNetwork(reconnect.NetCheckOptions{
+			Mode:      dlg.setting.netMode,
+			Targets:   splitTargets(dlg.setting.netTargets),
+			DNSName:   reconnect.DefaultNetCheckDNSName,
+			Timeout:   netTimeout,
+			Interrupt: dlg.stop,
+		})
 	}
 	// Reading the live peer state goes through the manager service, which is
 	// the only side allowed to open the driver.
@@ -278,15 +340,18 @@ func (dlg *reconnectStatusDialog) refreshOnce() {
 	if runtimeErr == nil && len(runtime.Peers) > 0 {
 		peer = &runtime.Peers[0]
 	}
+	if dlg.stopped() {
+		return
+	}
 	dlg.Synchronize(func() {
 		if dlg.stopped() || !dlg.Visible() {
 			return
 		}
-		dlg.apply(result, peer, runtimeErr)
+		dlg.apply(result, peer, runtimeErr, network)
 	})
 }
 
-func (dlg *reconnectStatusDialog) apply(result reconnect.Result, peer *conf.Peer, runtimeErr error) {
+func (dlg *reconnectStatusDialog) apply(result reconnect.Result, peer *conf.Peer, runtimeErr error, network reconnect.NetVerdict) {
 	if dlg.setting.target != "" && !result.Healthy() {
 		dlg.streak++
 	} else if dlg.setting.target != "" {
@@ -305,6 +370,21 @@ func (dlg *reconnectStatusDialog) apply(result reconnect.Result, peer *conf.Peer
 		}
 	}
 	dlg.failures.SetText(strconv.Itoa(dlg.streak))
+
+	switch {
+	case !dlg.setting.netEnabled:
+		dlg.network.SetText(l18n.Sprintf("not checked, disabled in the settings"))
+		dlg.netDetail.SetText("-")
+	case network.Mode == "":
+		dlg.network.SetText(l18n.Sprintf("(not measured)"))
+		dlg.netDetail.SetText("-")
+	case network.Up:
+		dlg.network.SetText(l18n.Sprintf("the machine has a working network"))
+		dlg.netDetail.SetText(network.Detail())
+	default:
+		dlg.network.SetText(l18n.Sprintf("the machine has no usable network"))
+		dlg.netDetail.SetText(network.Detail())
+	}
 
 	if runtimeErr != nil {
 		dlg.endpoint.SetText(l18n.Sprintf("(unavailable: %v)", runtimeErr))
@@ -327,7 +407,7 @@ func (dlg *reconnectStatusDialog) apply(result reconnect.Result, peer *conf.Peer
 		dlg.handshake.SetText(peer.LastHandshakeTime.String())
 	}
 	dlg.traffic.SetText(l18n.Sprintf("received %s, sent %s", peer.RxBytes.String(), peer.TxBytes.String()))
-	dlg.verdict.SetText(dlg.assess(result, peer))
+	dlg.verdict.SetText(dlg.assess(result, peer, network))
 	// Keeping the timestamp visible is what makes "it refreshes on its own"
 	// something you can check rather than something you have to believe.
 	dlg.footer.SetText(l18n.Sprintf("Shows what the tunnel check is seeing. The actual checking and reconnecting is done by the tunnel service. Last check: %s",
@@ -336,29 +416,70 @@ func (dlg *reconnectStatusDialog) apply(result reconnect.Result, peer *conf.Peer
 
 // assess answers the same question the tunnel service asks itself, in the same
 // order: probe first when one is configured, otherwise handshake age against
-// the same threshold the watchdog uses.
-func (dlg *reconnectStatusDialog) assess(result reconnect.Result, peer *conf.Peer) string {
+// the same threshold the watchdog uses. On top of that verdict it says what the
+// service is doing about it, which is the part that used to be missing: a
+// tunnel that is down is not a dead end, it is a tunnel the service is working
+// on — unless the machine has no network, in which case the service is
+// deliberately standing still and saying so is the difference between "stuck"
+// and "waiting".
+func (dlg *reconnectStatusDialog) assess(result reconnect.Result, peer *conf.Peer, network reconnect.NetVerdict) string {
+	healthy, detail := dlg.judge(result, peer)
+	if healthy {
+		return l18n.Sprintf("the tunnel is carrying traffic")
+	}
+	if !dlg.setting.enabled {
+		return l18n.Sprintf("the tunnel is down and automatic reconnect is switched off, so nothing will be done about it")
+	}
+	if dlg.streak < dlg.setting.threshold {
+		return l18n.Sprintf("no answer yet (%d of %d failures): %s", dlg.streak, dlg.setting.threshold, detail)
+	}
+	if dlg.setting.netEnabled && network.Mode != "" && !network.Up {
+		return l18n.Sprintf("the tunnel is down and the machine has no network: the service is holding off until the network returns, then it rebuilds the tunnel")
+	}
+	if !dlg.setting.netEnabled {
+		return l18n.Sprintf("the tunnel is down: the service keeps retrying (re-resolve, rebuild the peer, rotate the port); the network check is off, so it cannot tell that the machine is offline")
+	}
+	return l18n.Sprintf("the tunnel is down while the machine has a network: the service is recovering it (re-resolve, rebuild the peer, rotate the port)")
+}
+
+// judge is the verdict itself, without the wording around it.
+func (dlg *reconnectStatusDialog) judge(result reconnect.Result, peer *conf.Peer) (healthy bool, detail string) {
 	if dlg.setting.target != "" {
 		if result.Healthy() {
-			return l18n.Sprintf("the tunnel is carrying traffic")
+			return true, ""
 		}
-		if dlg.streak < dlg.setting.threshold {
-			return l18n.Sprintf("no answer yet (%d of %d failures)", dlg.streak, dlg.setting.threshold)
-		}
-		return l18n.Sprintf("the tunnel looks down; the service should be re-resolving the endpoint")
+		return false, result.String()
 	}
 	if peer.PersistentKeepalive == 0 {
-		return l18n.Sprintf("cannot be judged: no probe target and no PersistentKeepalive")
+		return false, l18n.Sprintf("cannot be judged: no probe target and no PersistentKeepalive")
 	}
 	if peer.LastHandshakeTime.IsEmpty() {
-		return l18n.Sprintf("no handshake has completed yet")
+		return false, l18n.Sprintf("no handshake has completed yet")
 	}
 	threshold := reconnect.HandshakeThreshold(peer.PersistentKeepalive)
 	age := time.Duration(peer.LastHandshakeTime)
 	if age > threshold {
-		return l18n.Sprintf("no handshake for %v, past the %v threshold", age.Round(time.Second), threshold)
+		return false, l18n.Sprintf("no handshake for %v, past the %v threshold", age.Round(time.Second), threshold)
 	}
-	return l18n.Sprintf("the tunnel is carrying traffic")
+	return true, ""
+}
+
+// joinTargets normalises the list the same way the configuration parser does,
+// so that what the dialog stores and what a hand-edited file produces agree.
+func joinTargets(text string) string {
+	return strings.Join(splitTargets(text), ", ")
+}
+
+// splitTargets turns the stored comma-separated list back into the slice the
+// check expects.
+func splitTargets(list string) []string {
+	var targets []string
+	for _, target := range strings.Split(list, ",") {
+		if target = strings.TrimSpace(target); target != "" {
+			targets = append(targets, target)
+		}
+	}
+	return targets
 }
 
 // ---------------------------------------------------------------------------
@@ -368,13 +489,15 @@ func (dlg *reconnectStatusDialog) assess(result reconnect.Result, peer *conf.Pee
 type reconnectSettingsDialog struct {
 	*walk.Dialog
 
-	enabled   *walk.CheckBox
-	method    *walk.ComboBox
-	target    *walk.LineEdit
-	interval  *walk.LineEdit
-	timeout   *walk.LineEdit
-	threshold *walk.LineEdit
-	webhook   *walk.LineEdit
+	enabled    *walk.CheckBox
+	method     *walk.ComboBox
+	target     *walk.LineEdit
+	interval   *walk.LineEdit
+	timeout    *walk.LineEdit
+	threshold  *walk.LineEdit
+	webhook    *walk.LineEdit
+	netCheck   *walk.ComboBox
+	netTargets *walk.LineEdit
 
 	config conf.Config
 }
@@ -418,7 +541,7 @@ func newReconnectSettingsDialog(owner walk.Form, tunnel *manager.Tunnel) (*recon
 	layout.SetMargins(walk.Margins{10, 10, 10, 10})
 	layout.SetColumnStretchFactor(1, 3)
 	dlg.SetLayout(layout)
-	dlg.SetMinMaxSize(walk.Size{500, 260}, walk.Size{0, 0})
+	dlg.SetMinMaxSize(walk.Size{580, 340}, walk.Size{0, 0})
 
 	enabled, err := walk.NewCheckBox(dlg)
 	if err != nil {
@@ -484,6 +607,56 @@ func newReconnectSettingsDialog(owner walk.Form, tunnel *manager.Tunnel) (*recon
 	}
 	row++
 
+	netLabel, err := walk.NewTextLabel(dlg)
+	if err != nil {
+		return nil, err
+	}
+	netLabel.SetTextAlignment(walk.AlignHFarVCenter)
+	netLabel.SetText(l18n.Sprintf("&Network check:"))
+	layout.SetRange(netLabel, walk.Rectangle{0, row, 1, 1})
+
+	if dlg.netCheck, err = walk.NewComboBox(dlg); err != nil {
+		return nil, err
+	}
+	layout.SetRange(dlg.netCheck, walk.Rectangle{1, row, 1, 1})
+	if err := dlg.netCheck.SetModel([]string{
+		l18n.Sprintf("On, only stop when every check fails (recommended)"),
+		l18n.Sprintf("On, stop as soon as one check fails"),
+		l18n.Sprintf("Off, always keep trying"),
+	}); err != nil {
+		return nil, err
+	}
+	dlg.netCheck.SetToolTipText(l18n.Sprintf("Before recovering the tunnel, the service asks whether this machine has a network at all: the routing table, a ping to the gateway, a TCP connection to a public address and a DNS query, all of them without using the tunnel. While the machine is offline there is nothing to recover, and the attempts only waste lookups and burn through the escalation; the tunnel is rebuilt the moment the network returns. Stored as ReconnectNetCheck."))
+	switch setting.netMode {
+	case reconnect.NetCheckOff:
+		dlg.netCheck.SetCurrentIndex(2)
+	case reconnect.NetCheckAny:
+		dlg.netCheck.SetCurrentIndex(1)
+	default:
+		dlg.netCheck.SetCurrentIndex(0)
+	}
+	row++
+
+	targetsLabel, err := walk.NewTextLabel(dlg)
+	if err != nil {
+		return nil, err
+	}
+	targetsLabel.SetTextAlignment(walk.AlignHFarVCenter)
+	targetsLabel.SetText(l18n.Sprintf("Check &targets:"))
+	layout.SetRange(targetsLabel, walk.Rectangle{0, row, 1, 1})
+
+	if dlg.netTargets, err = walk.NewLineEdit(dlg); err != nil {
+		return nil, err
+	}
+	layout.SetRange(dlg.netTargets, walk.Rectangle{1, row, 1, 1})
+	// The built-in set is spelled out rather than just mentioned, so that the
+	// user can see what leaving the field empty actually buys them. It is
+	// spelled out from the constant itself, so the hint and the behaviour can
+	// never drift apart.
+	dlg.netTargets.SetToolTipText(l18n.Sprintf("Comma-separated addresses the network check connects to, such as 223.5.5.5:443, 1.1.1.1:443. A bare address means port 443. Leave it empty to use the built-in set: %s. Stored as ReconnectNetCheckTargets.",
+		strings.Join(reconnect.DefaultNetCheckTargets, ", ")))
+	row++
+
 	// Fill the text fields, leaving a field empty when its value is still the
 	// default, so that "empty means default" stays visible.
 	dlg.enabled.SetChecked(setting.enabled)
@@ -504,6 +677,7 @@ func newReconnectSettingsDialog(owner walk.Form, tunnel *manager.Tunnel) (*recon
 		_ = dlg.threshold.SetCueBanner(strconv.Itoa(reconnect.DefaultThreshold))
 	}
 	dlg.webhook.SetText(dlg.config.Interface.ReconnectWebhook)
+	dlg.netTargets.SetText(dlg.config.Interface.ReconnectNetCheckTargets)
 
 	buttons, err := walk.NewComposite(dlg)
 	if err != nil {
@@ -569,6 +743,24 @@ func (dlg *reconnectSettingsDialog) onSave() {
 	cfg.Interface.ReconnectTimeout = timeout
 	cfg.Interface.ReconnectThreshold = threshold
 	cfg.Interface.ReconnectWebhook = strings.TrimSpace(dlg.webhook.Text())
+	switch dlg.netCheck.CurrentIndex() {
+	case 2:
+		// "Off" has to be written out explicitly: an absent key means the
+		// default, which is on.
+		cfg.Interface.ReconnectNetCheck = reconnect.NetCheckOff
+	case 1:
+		cfg.Interface.ReconnectNetCheck = reconnect.NetCheckAny
+	default:
+		cfg.Interface.ReconnectNetCheck = ""
+	}
+	targets := joinTargets(dlg.netTargets.Text())
+	if targets != "" {
+		if err := conf.ValidateNetCheckTargets(targets); err != nil {
+			showWarningCustom(dlg, l18n.Sprintf("Invalid network check targets"), err.Error())
+			return
+		}
+	}
+	cfg.Interface.ReconnectNetCheckTargets = targets
 
 	dlg.config = cfg
 	dlg.Accept()

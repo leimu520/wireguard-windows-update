@@ -92,7 +92,7 @@ var messageKeyToIndex = map[string]int{
 	"%s (out of date)":                        105,
 	"%s You cannot undo this action.":         146,
 	"%s ago":                                  18,
-	"%s must be between 1 and 65535":          180,
+	"%s must be between 1 and 65535":          183,
 	"%s received, %s sent":                    64,
 	"%s: %q":                                  174,
 	"&About WireGuard…":                       102,
@@ -100,25 +100,30 @@ var messageKeyToIndex = map[string]int{
 	"&Block untunneled traffic (kill-switch)": 75,
 	"&Configuration:":                         79,
 	"&Copy":                                   95,
+	"&Copy all":                               194,
 	"&Deactivate":                             43,
 	"&Edit":                                   124,
 	"&Import tunnel(s) from file…":            111,
 	"&Manage tunnels…":                        110,
 	"&Name:":                                  72,
-	"&Probe now":                              203,
+	"&Network check:":                         265,
+	"&Probe now":                              219,
 	"&Public key:":                            73,
-	"&Reconnect automatically if the endpoint address changes": 224,
-	"&Reconnect status":          246,
+	"&Reconnect automatically if the endpoint address changes": 250,
+	"&Reconnect status":          280,
+	"&Refresh":                   193,
 	"&Remove selected tunnel(s)": 132,
 	"&Save":                      77,
 	"&Save to file…":             97,
 	"&Toggle":                    129,
 	"&Tunnels":                   113,
-	"&Webhook:":                  234,
+	"&View log":                  217,
+	"&Webhook:":                  260,
 	"(no argument): elevate and install manager service": 2,
-	"(none)":                                212,
-	"(unavailable)":                         210,
-	"(unavailable: %v)":                     209,
+	"(none)":                                235,
+	"(not measured)":                        229,
+	"(unavailable)":                         233,
+	"(unavailable: %v)":                     232,
 	"(unknown)":                             74,
 	"A name is required.":                   81,
 	"A tunnel was unable to be removed: %s": 148,
@@ -139,24 +144,27 @@ var messageKeyToIndex = map[string]int{
 	"Another tunnel already exists with the name ‘%s’":                                                                                                   136,
 	"Another tunnel already exists with the name ‘%s’.":                                                                                                  85,
 	"App version: %s\nDriver version: %s\nGo version: %s\nOperating system: %s\nArchitecture: %s":                                                        40,
-	"Applies to this tunnel only, and is stored in its configuration as AutoReconnect. The tunnel service reads it, so changing it restarts the tunnel.": 225,
+	"Applies to this tunnel only, and is stored in its configuration as AutoReconnect. The tunnel service reads it, so changing it restarts the tunnel.": 251,
 	"Are you sure you would like to delete %d tunnels?":                                                                                                  143,
 	"Are you sure you would like to delete tunnel ‘%s’?":                                                                                                 145,
-	"Assessment:":                           201,
-	"Automatic reconnect:":                  189,
+	"Assessment:":          215,
+	"Automatic reconnect:": 200,
+	"Before recovering the tunnel, the service asks whether this machine has a network at all: the routing table, a ping to the gateway, a TCP connection to a public address and a DNS query, all of them without using the tunnel. While the machine is offline there is nothing to recover, and the attempts only waste lookups and burn through the escalation; the tunnel is rebuilt the moment the network returns. Stored as ReconnectNetCheck.": 269,
 	"Brackets must contain an IPv6 address": 22,
 	"Cancel":                                78,
+	"Check &targets:":                       270,
 	"Close":                                 41,
-	"Command Line Options":                  4,
+	"Comma-separated addresses the network check connects to, such as 223.5.5.5:443, 1.1.1.1:443. A bare address means port 443. Leave it empty to use the built-in set: %s. Stored as ReconnectNetCheckTargets.": 271,
+	"Command Line Options":                                                 4,
 	"Config key is missing an equals separator":                            31,
 	"Configuration Files (*.zip, *.conf)|*.zip;*.conf|All Files (*.*)|*.*": 151,
 	"Configuration ZIP Files (*.zip)|*.zip":                                153,
 	"Could not enumerate existing tunnels: %v":                             135,
 	"Could not import selected configuration: %v":                          134,
 	"Create new tunnel":                                                    70,
-	"Current endpoint:":                                                    195,
+	"Current endpoint:":                                                    206,
 	"DNS servers:":                                                         48,
-	"Deactivated":                                                          245,
+	"Deactivated":                                                          279,
 	"Deactivating":                                                         92,
 	"Delete %d tunnels":                                                    142,
 	"Delete tunnel ‘%s’":                                                   144,
@@ -175,41 +183,44 @@ var messageKeyToIndex = map[string]int{
 	"Failed to activate tunnel":                                            66,
 	"Failed to deactivate tunnel":                                          67,
 	"Failed to determine tunnel state":                                     65,
-	"Failures &tolerated:":                                                 232,
-	"Failures in a row:":                                                   200,
-	"Failures tolerated:":                                                  194,
+	"Failures &tolerated:":                                                 258,
+	"Failures in a row:":                                                   211,
+	"Failures tolerated:":                                                  205,
+	"Feature log":                                                          197,
+	"Feature log – %s":                                                     190,
 	"File ‘%s’ already exists.\n\nDo you want to overwrite it?":                                                     88,
-	"HTTP request (any answer counts)":                                                                              237,
-	"How long a single probe may take before it counts as a failure. Empty means %d; it is capped at the interval.": 231,
-	"How many probes in a row may fail before the service re-resolves the endpoint. Empty means %d.":                233,
-	"How often the tunnel service probes. Empty means %d.":                                                          229,
+	"HTTP request (any answer counts)":                                                                              263,
+	"How long a single probe may take before it counts as a failure. Empty means %d; it is capped at the interval.": 257,
+	"How many probes in a row may fail before the service re-resolves the endpoint. Empty means %d.":                259,
+	"How often the tunnel service probes. Empty means %d.":                                                          255,
 	"Import tunnel(s) from file":                                                                                    152,
 	"Imported %d of %d tunnels":                                                                                     140,
 	"Imported %d tunnels":                                                                                           139,
 	"Imported tunnels":                                                                                              138,
 	"Inactive":                                                                                                      91,
 	"Interface: %s":                                                                                                 68,
-	"Invalid %s":                                                                                                    179,
+	"Invalid %s":                                                                                                    182,
 	"Invalid IP address: ":                                                                                          19,
 	"Invalid MTU":                                                                                                   23,
 	"Invalid endpoint host":                                                                                         21,
-	"Invalid failure threshold":                                                                                     241,
+	"Invalid failure threshold":                                                                                     274,
 	"Invalid key for [Interface] section":                                                                           33,
 	"Invalid key for [Peer] section":                                                                                34,
 	"Invalid key: %v":                                                                                               26,
 	"Invalid name":                                                                                                  80,
+	"Invalid network check targets":                                                                                 276,
 	"Invalid on/off value":                                                                                          176,
 	"Invalid persistent keepalive":                                                                                  25,
 	"Invalid port":                                                                                                  24,
-	"Invalid probe interval":                                                                                        239,
+	"Invalid probe interval":                                                                                        272,
 	"Invalid probe path":                                                                                            177,
-	"Invalid probe target":                                                                                          242,
-	"Invalid probe timeout":                                                                                         240,
-	"Invalid webhook URL: %v":                                                                                       181,
+	"Invalid probe target":                                                                                          275,
+	"Invalid probe timeout":                                                                                         273,
+	"Invalid webhook URL: %v":                                                                                       184,
 	"Key must have a value":                                                                                         32,
 	"Keys must decode to exactly 32 bytes":                                                                          27,
-	"Last handshake:":                                                                                               196,
-	"Latency:":                                                                                                      199,
+	"Last handshake:":                                                                                               207,
+	"Latency:":                                                                                                      210,
 	"Latest handshake:":                                                                                             55,
 	"Line must occur in a section":                                                                                  30,
 	"Listen port:":                                                                                                  46,
@@ -217,33 +228,44 @@ var messageKeyToIndex = map[string]int{
 	"Log message":                                                                                                   99,
 	"MTU:":                                                                                                          175,
 	"Missing port from endpoint":                                                                                    20,
-	"Now":                                                                                                           11,
-	"Optional URL that receives a text message whenever the tunnel is declared down, recovers, or fails to recover.": 235,
+	"Network check mode must be all, any or off":                                                                    179,
+	"Network check targets must be literal addresses such as 223.5.5.5:443, because the check has to work while name resolution does not": 181,
+	"Network check:":          212,
+	"Network detail:":         214,
+	"Network:":                213,
+	"Now":                     11,
+	"Off, always keep trying": 268,
+	"On, only stop when every check fails (recommended)": 266,
+	"On, stop as soon as one check fails":                267,
+	"Optional URL that receives a text message whenever the tunnel is declared down, recovers, or fails to recover.": 261,
 	"Peer":                  69,
 	"Persistent keepalive:": 54,
 	"Please ask the system administrator to update.": 160,
 	"Preshared key:":                   51,
-	"Probe &interval (seconds):":       228,
-	"Probe &method:":                   236,
-	"Probe &target:":                   226,
-	"Probe &timeout (seconds):":        230,
-	"Probe interval:":                  192,
+	"Probe &interval (seconds):":       254,
+	"Probe &method:":                   262,
+	"Probe &target:":                   252,
+	"Probe &timeout (seconds):":        256,
+	"Probe interval:":                  203,
 	"Probe method must be http or tcp": 178,
-	"Probe method:":                    190,
-	"Probe result:":                    198,
-	"Probe target:":                    191,
-	"Probe this tunnel from the inside and show what comes back: the current endpoint, how long ago the last handshake was, whether a probe answers and how long it takes. Refreshes on its own.": 247,
-	"Probe timeout:":            193,
+	"Probe method:":                    201,
+	"Probe result:":                    209,
+	"Probe target:":                    202,
+	"Probe this tunnel from the inside and show what comes back: the current endpoint, how long ago the last handshake was, whether a probe answers and how long it takes. Refreshes on its own.": 281,
+	"Probe timeout:":            204,
 	"Public key:":               45,
-	"Reconnect &parameters":     248,
-	"Reconnect settings – %s":   223,
-	"Reconnect status – %s":     187,
+	"Reading %s…":               191,
+	"Reconnect &parameters":     282,
+	"Reconnect settings – %s":   249,
+	"Reconnect status – %s":     198,
 	"Remove selected tunnel(s)": 127,
 	"Scripts:":                  49,
 	"Select &all":               96,
-	"Shows what the tunnel check is seeing. The actual checking and reconnecting is done by the tunnel service.":                                                                                                 202,
-	"Shows what the tunnel check is seeing. The actual checking and reconnecting is done by the tunnel service. Last check: %s":                                                                                  216,
-	"Something inside the tunnel that answers, such as 10.122.10.1:80, optionally with a path for the HTTP method, such as 10.122.10.1:80/healthz. Leave it empty to judge the tunnel by handshake age instead.": 227,
+	"Show &in folder":           192,
+	"Shows this feature's own log for this tunnel: what the watchdog decided and why, with the state of the machine's network at each decision. It is written beside the shared log but kept separate from it, so a long outage can still be explained afterwards.": 218,
+	"Shows what the tunnel check is seeing. The actual checking and reconnecting is done by the tunnel service.":                                                                                                                                                    216,
+	"Shows what the tunnel check is seeing. The actual checking and reconnecting is done by the tunnel service. Last check: %s":                                                                                                                                     239,
+	"Something inside the tunnel that answers, such as 10.122.10.1:80, optionally with a path for the HTTP method, such as 10.122.10.1:80/healthz. Leave it empty to judge the tunnel by handshake age instead.":                                                    253,
 	"Status:":                                      172,
 	"Status: %s":                                   173,
 	"Status: Complete!":                            164,
@@ -252,22 +274,24 @@ var messageKeyToIndex = map[string]int{
 	"Status: Waiting for updater service":          162,
 	"Status: Waiting for user":                     158,
 	"System clock wound backward!":                 12,
-	"TCP connection":                               238,
+	"TCP connection":                               264,
 	"Table:":                                       50,
 	"Text Files (*.txt)|*.txt|All Files (*.*)|*.*": 100,
 	"The %s tunnel has been activated.":            115,
 	"The %s tunnel has been deactivated.":          117,
-	"The value has to be between %d and %d":        244,
-	"Time":                                         98,
-	"Traffic:":                                     197,
-	"Transfer:":                                    56,
-	"Tunnel Error":                                 103,
-	"Tunnel already exists":                        84,
-	"Tunnel name is not valid":                     29,
-	"Tunnel name ‘%s’ is invalid.":                 82,
-	"Tunnel:":                                      188,
-	"Tunnels":                                      123,
-	"Turn automatic reconnecting on or off for this tunnel, and change what is probed, how often, with what timeout, and after how many failures something is done about it.": 249,
+	"The value has to be between %d and %d":        278,
+	"There is no log file yet. The tunnel service creates it when the tunnel starts.": 195,
+	"Time": 98,
+	"Too many network check targets, at most %d are allowed": 180,
+	"Traffic:":                     208,
+	"Transfer:":                    56,
+	"Tunnel Error":                 103,
+	"Tunnel already exists":        84,
+	"Tunnel name is not valid":     29,
+	"Tunnel name ‘%s’ is invalid.": 82,
+	"Tunnel:":                      199,
+	"Tunnels":                      123,
+	"Turn automatic reconnecting on or off for this tunnel, and change what is probed, how often, with what timeout, and after how many failures something is done about it.": 283,
 	"Two commas in a row":                28,
 	"Unable to create new configuration": 86,
 	"Unable to create tunnel":            141,
@@ -278,12 +302,13 @@ var messageKeyToIndex = map[string]int{
 	"Unable to import configuration: %v":                                                          137,
 	"Unable to list existing tunnels":                                                             83,
 	"Unable to open current process token: %v":                                                    7,
+	"Unable to read the log file: %v":                                                             196,
 	"Unable to wait for WireGuard window to appear: %v":                                           107,
 	"Unknown state":                      93,
 	"Update Now":                         159,
 	"Usage: %s [\n%s]":                   3,
-	"Webhook URL is missing a host":      183,
-	"Webhook URL must use http or https": 182,
+	"Webhook URL is missing a host":      186,
+	"Webhook URL must use http or https": 185,
 	"When a configuration has exactly one peer, and that peer has an allowed IPs containing at least one of 0.0.0.0/0 or ::/0, and the interface does not have table off, then the tunnel service engages a firewall ruleset to block all traffic that is neither to nor from the tunnel interface or is to the wrong DNS server, with special exceptions for DHCP and NDP.": 76,
 	"WireGuard Activated":        114,
 	"WireGuard Deactivated":      116,
@@ -299,41 +324,50 @@ var messageKeyToIndex = map[string]int{
 	"[EnumerationSeparator]": 170,
 	"[UnitSeparator]":        171,
 	"[none specified]":       36,
-	"cannot be judged: no probe target and no PersistentKeepalive": 220,
-	"disabled":             204,
+	"cannot be judged: no probe target and no PersistentKeepalive": 246,
+	"disabled":             220,
 	"disabled, per policy": 61,
 	"enabled":              63,
-	"failure threshold":    186,
-	"http2: Framer %p: failed to decode just-written frame": 250,
-	"http2: Framer %p: read %v":                             252,
-	"http2: Framer %p: wrote %v":                            251,
-	"http2: decoded hpack field %+v":                        253,
-	"never":                                                 214,
-	"no answer yet (%d of %d failures)":                     218,
+	"failure threshold":    189,
+	"http2: Framer %p: failed to decode just-written frame": 284,
+	"http2: Framer %p: read %v":                             286,
+	"http2: Framer %p: wrote %v":                            285,
+	"http2: decoded hpack field %+v":                        287,
+	"never":                                                 237,
+	"no answer yet (%d of %d failures): %s":                 242,
 	"no configuration files were found":                     133,
-	"no handshake for %v, past the %v threshold":            222,
-	"no handshake has completed yet":                        221,
-	"no peer in the running configuration":                  213,
-	"no probe configured":                                   208,
-	"no probe target is configured":                         207,
-	"not configured":                                        206,
-	"not used, judging by handshake age":                    205,
+	"no handshake for %v, past the %v threshold":            248,
+	"no handshake has completed yet":                        247,
+	"no peer in the running configuration":                  236,
+	"no probe configured":                                   227,
+	"no probe target is configured":                         226,
+	"not checked, disabled in the settings":                 228,
+	"not configured":                                        222,
+	"not used, judging by handshake age":                    221,
 	"off":                                                   62,
-	"post-down":                                             60,
-	"post-up":                                               58,
-	"pre-down":                                              59,
-	"pre-up":                                                57,
-	"probe interval":                                        184,
-	"probe timeout":                                         185,
-	"received %s, sent %s":                                  215,
-	"the tunnel is carrying traffic":                        217,
-	"the tunnel is not running":                             211,
-	"the tunnel looks down; the service should be re-resolving the endpoint": 219,
-	"‘%s’ is not a whole number":                                             243,
-	"♥ &Donate!":                                                             42,
+	"off, every attempt is made":                            223,
+	"on, all checks have to fail":                           225,
+	"on, any failing check means the network is down":       224,
+	"post-down":                         60,
+	"post-up":                           58,
+	"pre-down":                          59,
+	"pre-up":                            57,
+	"probe interval":                    187,
+	"probe timeout":                     188,
+	"received %s, sent %s":              238,
+	"the machine has a working network": 230,
+	"the machine has no usable network": 231,
+	"the tunnel is carrying traffic":    240,
+	"the tunnel is down and automatic reconnect is switched off, so nothing will be done about it":                                                                            241,
+	"the tunnel is down and the machine has no network: the service is holding off until the network returns, then it rebuilds the tunnel":                                    243,
+	"the tunnel is down while the machine has a network: the service is recovering it (re-resolve, rebuild the peer, rotate the port)":                                        245,
+	"the tunnel is down: the service keeps retrying (re-resolve, rebuild the peer, rotate the port); the network check is off, so it cannot tell that the machine is offline": 244,
+	"the tunnel is not running":  234,
+	"‘%s’ is not a whole number": 277,
+	"♥ &Donate!":                 42,
 }
 
-var afIndex = []uint32{ // 255 elements
+var afIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000005, 0x00000010, 0x0000004d,
 	0x00000065, 0x00000077, 0x000000b0, 0x000000f9,
@@ -405,8 +439,19 @@ var afIndex = []uint32{ // 255 elements
 	0x00001473, 0x00001473, 0x00001473, 0x00001473,
 	0x00001473, 0x00001473, 0x00001473, 0x00001473,
 	0x00001473, 0x00001473, 0x00001473, 0x00001473,
-	0x00001473, 0x00001473, 0x00001473,
-} // Size: 1044 bytes
+	0x00001473, 0x00001473, 0x00001473, 0x00001473,
+	// Entry 100 - 11F
+	0x00001473, 0x00001473, 0x00001473, 0x00001473,
+	0x00001473, 0x00001473, 0x00001473, 0x00001473,
+	0x00001473, 0x00001473, 0x00001473, 0x00001473,
+	0x00001473, 0x00001473, 0x00001473, 0x00001473,
+	0x00001473, 0x00001473, 0x00001473, 0x00001473,
+	0x00001473, 0x00001473, 0x00001473, 0x00001473,
+	0x00001473, 0x00001473, 0x00001473, 0x00001473,
+	0x00001473, 0x00001473, 0x00001473, 0x00001473,
+	// Entry 120 - 13F
+	0x00001473,
+} // Size: 1180 bytes
 
 const afData string = "" + // Size: 5235 bytes
 	"\x02Fout\x04\x00\x01 \x06\x02Fout:\x02(geen argument): verhoog regte en " +
@@ -494,7 +539,7 @@ const afData string = "" + // Size: 5235 bytes
 	": Wag vir administrateur\x02Status: Wag vir bywerkingsdiens\x02Fout: %[1" +
 	"]v. Probeer asseblief weer.\x02Status: Voltooid!"
 
-var arIndex = []uint32{ // 255 elements
+var arIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000007, 0x00000014, 0x0000006e,
 	0x00000091, 0x000000b4, 0x00000116, 0x00000182,
@@ -566,8 +611,19 @@ var arIndex = []uint32{ // 255 elements
 	0x000022a4, 0x000022a4, 0x000022a4, 0x000022a4,
 	0x000022a4, 0x000022a4, 0x000022a4, 0x000022a4,
 	0x000022a4, 0x000022a4, 0x000022a4, 0x000022a4,
-	0x000022a4, 0x000022a4, 0x000022a4,
-} // Size: 1044 bytes
+	0x000022a4, 0x000022a4, 0x000022a4, 0x000022a4,
+	// Entry 100 - 11F
+	0x000022a4, 0x000022a4, 0x000022a4, 0x000022a4,
+	0x000022a4, 0x000022a4, 0x000022a4, 0x000022a4,
+	0x000022a4, 0x000022a4, 0x000022a4, 0x000022a4,
+	0x000022a4, 0x000022a4, 0x000022a4, 0x000022a4,
+	0x000022a4, 0x000022a4, 0x000022a4, 0x000022a4,
+	0x000022a4, 0x000022a4, 0x000022a4, 0x000022a4,
+	0x000022a4, 0x000022a4, 0x000022a4, 0x000022a4,
+	0x000022a4, 0x000022a4, 0x000022a4, 0x000022a4,
+	// Entry 120 - 13F
+	0x000022a4,
+} // Size: 1180 bytes
 
 const arData string = "" + // Size: 8868 bytes
 	"\x02خطأ\x04\x00\x01 \x08\x02خطأ:\x02(بدون معطيات): تصعيد الصلاحيات وتثبي" +
@@ -664,7 +720,7 @@ const arData string = "" + // Size: 8868 bytes
 	"\u00a0كيبيبايت\x02%.2[1]f\u00a0ميبيبايت\x02%.2[1]f\u00a0جيبيبايت\x02%.2[" +
 	"1]f\u00a0تيبيبايت\x02، \x02، \x02الحالة:\x02الحالة: %[1]s"
 
-var caIndex = []uint32{ // 255 elements
+var caIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000006, 0x00000006, 0x00000045,
 	0x00000059, 0x00000074, 0x000000b3, 0x000000f9,
@@ -736,8 +792,19 @@ var caIndex = []uint32{ // 255 elements
 	0x00001681, 0x00001681, 0x00001681, 0x00001681,
 	0x00001681, 0x00001681, 0x00001681, 0x00001681,
 	0x00001681, 0x00001681, 0x00001681, 0x00001681,
-	0x00001681, 0x00001681, 0x00001681,
-} // Size: 1044 bytes
+	0x00001681, 0x00001681, 0x00001681, 0x00001681,
+	// Entry 100 - 11F
+	0x00001681, 0x00001681, 0x00001681, 0x00001681,
+	0x00001681, 0x00001681, 0x00001681, 0x00001681,
+	0x00001681, 0x00001681, 0x00001681, 0x00001681,
+	0x00001681, 0x00001681, 0x00001681, 0x00001681,
+	0x00001681, 0x00001681, 0x00001681, 0x00001681,
+	0x00001681, 0x00001681, 0x00001681, 0x00001681,
+	0x00001681, 0x00001681, 0x00001681, 0x00001681,
+	0x00001681, 0x00001681, 0x00001681, 0x00001681,
+	// Entry 120 - 13F
+	0x00001681,
+} // Size: 1180 bytes
 
 const caData string = "" + // Size: 5761 bytes
 	"\x02Error\x02(sense argument): eleva i instal·la el servei d'administrad" +
@@ -831,7 +898,7 @@ const caData string = "" + // Size: 5761 bytes
 	"\u00a0B\x02%.2[1]f\u00a0KiB\x02%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%" +
 	".2[1]f\u00a0TiB\x02Estat:\x02Estat: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var csIndex = []uint32{ // 255 elements
+var csIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000006, 0x00000012, 0x0000005b,
 	0x00000075, 0x00000096, 0x000000c9, 0x00000112,
@@ -903,8 +970,19 @@ var csIndex = []uint32{ // 255 elements
 	0x0000174e, 0x0000174e, 0x0000174e, 0x0000174e,
 	0x0000174e, 0x0000174e, 0x0000174e, 0x0000174e,
 	0x0000174e, 0x0000174e, 0x0000174e, 0x0000174e,
-	0x0000174e, 0x0000174e, 0x0000174e,
-} // Size: 1044 bytes
+	0x0000174e, 0x0000174e, 0x0000174e, 0x0000174e,
+	// Entry 100 - 11F
+	0x0000174e, 0x0000174e, 0x0000174e, 0x0000174e,
+	0x0000174e, 0x0000174e, 0x0000174e, 0x0000174e,
+	0x0000174e, 0x0000174e, 0x0000174e, 0x0000174e,
+	0x0000174e, 0x0000174e, 0x0000174e, 0x0000174e,
+	0x0000174e, 0x0000174e, 0x0000174e, 0x0000174e,
+	0x0000174e, 0x0000174e, 0x0000174e, 0x0000174e,
+	0x0000174e, 0x0000174e, 0x0000174e, 0x0000174e,
+	0x0000174e, 0x0000174e, 0x0000174e, 0x0000174e,
+	// Entry 120 - 13F
+	0x0000174e,
+} // Size: 1180 bytes
 
 const csData string = "" + // Size: 5966 bytes
 	"\x02Chyba\x04\x00\x01 \x07\x02Chyba:\x02(žádný argument): Zvýšit oprávně" +
@@ -1001,7 +1079,7 @@ const csData string = "" + // Size: 5966 bytes
 	"\u00a0B\x02%.2[1]f\u00a0KiB\x02%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%" +
 	".2[1]f\u00a0TiB\x02Stav:\x02Stav: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var daIndex = []uint32{ // 255 elements
+var daIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000005, 0x00000010, 0x00000048,
 	0x0000005d, 0x00000078, 0x000000b0, 0x000000f2,
@@ -1073,8 +1151,19 @@ var daIndex = []uint32{ // 255 elements
 	0x000014ba, 0x000014ba, 0x000014ba, 0x000014ba,
 	0x000014ba, 0x000014ba, 0x000014ba, 0x000014ba,
 	0x000014ba, 0x000014ba, 0x000014ba, 0x000014ba,
-	0x000014ba, 0x000014ba, 0x000014ba,
-} // Size: 1044 bytes
+	0x000014ba, 0x000014ba, 0x000014ba, 0x000014ba,
+	// Entry 100 - 11F
+	0x000014ba, 0x000014ba, 0x000014ba, 0x000014ba,
+	0x000014ba, 0x000014ba, 0x000014ba, 0x000014ba,
+	0x000014ba, 0x000014ba, 0x000014ba, 0x000014ba,
+	0x000014ba, 0x000014ba, 0x000014ba, 0x000014ba,
+	0x000014ba, 0x000014ba, 0x000014ba, 0x000014ba,
+	0x000014ba, 0x000014ba, 0x000014ba, 0x000014ba,
+	0x000014ba, 0x000014ba, 0x000014ba, 0x000014ba,
+	0x000014ba, 0x000014ba, 0x000014ba, 0x000014ba,
+	// Entry 120 - 13F
+	0x000014ba,
+} // Size: 1180 bytes
 
 const daData string = "" + // Size: 5306 bytes
 	"\x02Fejl\x04\x00\x01 \x06\x02Fejl:\x02(intet argument): ophøj og install" +
@@ -1163,7 +1252,7 @@ const daData string = "" + // Size: 5306 bytes
 	"[1]f\u00a0KiB\x02%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%.2[1]f\u00a0Ti" +
 	"B\x02Status:\x02Status: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var deIndex = []uint32{ // 255 elements
+var deIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000007, 0x00000014, 0x00000066,
 	0x00000081, 0x00000098, 0x000000ee, 0x0000013a,
@@ -1235,8 +1324,19 @@ var deIndex = []uint32{ // 255 elements
 	0x000017f2, 0x000017f2, 0x000017f2, 0x000017f2,
 	0x000017f2, 0x000017f2, 0x000017f2, 0x000017f2,
 	0x000017f2, 0x000017f2, 0x000017f2, 0x000017f2,
-	0x000017f2, 0x000017f2, 0x000017f2,
-} // Size: 1044 bytes
+	0x000017f2, 0x000017f2, 0x000017f2, 0x000017f2,
+	// Entry 100 - 11F
+	0x000017f2, 0x000017f2, 0x000017f2, 0x000017f2,
+	0x000017f2, 0x000017f2, 0x000017f2, 0x000017f2,
+	0x000017f2, 0x000017f2, 0x000017f2, 0x000017f2,
+	0x000017f2, 0x000017f2, 0x000017f2, 0x000017f2,
+	0x000017f2, 0x000017f2, 0x000017f2, 0x000017f2,
+	0x000017f2, 0x000017f2, 0x000017f2, 0x000017f2,
+	0x000017f2, 0x000017f2, 0x000017f2, 0x000017f2,
+	0x000017f2, 0x000017f2, 0x000017f2, 0x000017f2,
+	// Entry 120 - 13F
+	0x000017f2,
+} // Size: 1180 bytes
 
 const deData string = "" + // Size: 6130 bytes
 	"\x02Fehler\x04\x00\x01 \x08\x02Fehler:\x02(kein Argument): Als Administr" +
@@ -1336,7 +1436,7 @@ const deData string = "" + // Size: 6130 bytes
 	"\u00a0B\x02%.2[1]f\u00a0KiB\x02%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%" +
 	".2[1]f\u00a0TiB\x02Status:\x02Status: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var elIndex = []uint32{ // 255 elements
+var elIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x0000000d, 0x00000020, 0x000000a9,
 	0x000000c4, 0x000000f3, 0x00000176, 0x00000206,
@@ -1408,8 +1508,19 @@ var elIndex = []uint32{ // 255 elements
 	0x000028db, 0x000028db, 0x000028db, 0x000028db,
 	0x000028db, 0x000028db, 0x000028db, 0x000028db,
 	0x000028db, 0x000028db, 0x000028db, 0x000028db,
-	0x000028db, 0x000028db, 0x000028db,
-} // Size: 1044 bytes
+	0x000028db, 0x000028db, 0x000028db, 0x000028db,
+	// Entry 100 - 11F
+	0x000028db, 0x000028db, 0x000028db, 0x000028db,
+	0x000028db, 0x000028db, 0x000028db, 0x000028db,
+	0x000028db, 0x000028db, 0x000028db, 0x000028db,
+	0x000028db, 0x000028db, 0x000028db, 0x000028db,
+	0x000028db, 0x000028db, 0x000028db, 0x000028db,
+	0x000028db, 0x000028db, 0x000028db, 0x000028db,
+	0x000028db, 0x000028db, 0x000028db, 0x000028db,
+	0x000028db, 0x000028db, 0x000028db, 0x000028db,
+	// Entry 120 - 13F
+	0x000028db,
+} // Size: 1180 bytes
 
 const elData string = "" + // Size: 10459 bytes
 	"\x02Σφάλμα\x04\x00\x01 \x0e\x02Σφάλμα:\x02(χωρίς όρισμα): ανύψωση δικαιω" +
@@ -1511,7 +1622,7 @@ const elData string = "" + // Size: 10459 bytes
 	"\u00a0KiB\x02%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%.2[1]f\u00a0TiB" +
 	"\x02Κατάσταση:\x02Κατάσταση: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var enIndex = []uint32{ // 255 elements
+var enIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000006, 0x00000012, 0x00000045,
 	0x0000005b, 0x00000070, 0x000000b6, 0x000000f5,
@@ -1563,30 +1674,41 @@ var enIndex = []uint32{ // 255 elements
 	0x0000135a, 0x00001367, 0x00001374, 0x0000138b,
 	0x0000139b, 0x000013a3, 0x000013b1, 0x000013be,
 	0x000013c3, 0x000013d8, 0x000013eb, 0x0000140c,
-	0x0000141a, 0x0000143c, 0x00001457, 0x0000147a,
-	0x00001498, 0x000014a7, 0x000014b5, 0x000014c7,
-	0x000014e2, 0x000014ea, 0x000014ff, 0x0000150d,
+	0x00001437, 0x00001471, 0x000014f5, 0x00001503,
+	0x00001525, 0x00001540, 0x00001563, 0x00001581,
+	0x00001590, 0x0000159e, 0x000015b0, 0x000015c6,
 	// Entry C0 - DF
-	0x0000151b, 0x0000152b, 0x0000153a, 0x0000154e,
-	0x00001560, 0x00001570, 0x00001579, 0x00001587,
-	0x00001590, 0x000015a3, 0x000015af, 0x0000161a,
-	0x00001625, 0x0000162e, 0x00001651, 0x00001660,
-	0x0000167e, 0x00001692, 0x000016a7, 0x000016b5,
-	0x000016cf, 0x000016d6, 0x000016fb, 0x00001701,
-	0x0000171c, 0x00001799, 0x000017b8, 0x000017e0,
-	0x00001827, 0x00001864, 0x00001883, 0x000018b4,
+	0x000015d7, 0x000015e7, 0x000015f0, 0x000015fa,
+	0x0000164a, 0x0000166d, 0x00001679, 0x00001694,
+	0x0000169c, 0x000016b1, 0x000016bf, 0x000016cd,
+	0x000016dd, 0x000016ec, 0x00001700, 0x00001712,
+	0x00001722, 0x0000172b, 0x00001739, 0x00001742,
+	0x00001755, 0x00001764, 0x0000176d, 0x0000177d,
+	0x00001789, 0x000017f4, 0x000017fe, 0x000018fc,
+	0x00001907, 0x00001910, 0x00001933, 0x00001942,
 	// Entry E0 - FF
-	0x000018d1, 0x0000190a, 0x0000199d, 0x000019ac,
-	0x00001a77, 0x00001a92, 0x00001aca, 0x00001ae4,
-	0x00001b55, 0x00001b6a, 0x00001bcc, 0x00001bd6,
-	0x00001c45, 0x00001c54, 0x00001c75, 0x00001c84,
-	0x00001c9b, 0x00001cb1, 0x00001ccb, 0x00001ce0,
-	0x00001d02, 0x00001d2e, 0x00001d3a, 0x00001d4c,
-	0x00001e08, 0x00001e1e, 0x00001ec6, 0x00001eff,
-	0x00001f20, 0x00001f40, 0x00001f62,
-} // Size: 1044 bytes
+	0x0000195d, 0x0000198d, 0x000019a9, 0x000019c7,
+	0x000019db, 0x00001a01, 0x00001a10, 0x00001a32,
+	0x00001a54, 0x00001a69, 0x00001a77, 0x00001a91,
+	0x00001a98, 0x00001abd, 0x00001ac3, 0x00001ade,
+	0x00001b5b, 0x00001b7a, 0x00001bd7, 0x00001c06,
+	0x00001c8b, 0x00001d33, 0x00001db4, 0x00001df1,
+	0x00001e10, 0x00001e41, 0x00001e5e, 0x00001e97,
+	0x00001f2a, 0x00001f39, 0x00002004, 0x0000201f,
+	// Entry 100 - 11F
+	0x00002057, 0x00002071, 0x000020e2, 0x000020f7,
+	0x00002159, 0x00002163, 0x000021d2, 0x000021e1,
+	0x00002202, 0x00002211, 0x00002221, 0x00002254,
+	0x00002278, 0x00002290, 0x00002442, 0x00002452,
+	0x00002521, 0x00002538, 0x0000254e, 0x00002568,
+	0x0000257d, 0x0000259b, 0x000025bd, 0x000025e9,
+	0x000025f5, 0x00002607, 0x000026c3, 0x000026d9,
+	0x00002781, 0x000027ba, 0x000027db, 0x000027fb,
+	// Entry 120 - 13F
+	0x0000281d,
+} // Size: 1180 bytes
 
-const enData string = "" + // Size: 8034 bytes
+const enData string = "" + // Size: 10269 bytes
 	"\x02Error\x04\x00\x01 \x07\x02Error:\x02(no argument): elevate and insta" +
 	"ll manager service\x02Usage: %[1]s [\x0a%[2]s]\x02Command Line Options" +
 	"\x02Unable to determine whether the process is running under WOW64: %[1]" +
@@ -1670,52 +1792,85 @@ const enData string = "" + // Size: 8034 bytes
 	"\u00a0KiB\x02%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%.2[1]f\u00a0TiB" +
 	"\x02[EnumerationSeparator]\x02[UnitSeparator]\x02Status:\x02Status: %[1]" +
 	"s\x02%[1]s: %[2]q\x02MTU:\x02Invalid on/off value\x02Invalid probe path" +
-	"\x02Probe method must be http or tcp\x02Invalid %[1]s\x02%[1]s must be b" +
-	"etween 1 and 65535\x02Invalid webhook URL: %[1]v\x02Webhook URL must use" +
-	" http or https\x02Webhook URL is missing a host\x02probe interval\x02pro" +
-	"be timeout\x02failure threshold\x02Reconnect status – %[1]s\x02Tunnel:" +
-	"\x02Automatic reconnect:\x02Probe method:\x02Probe target:\x02Probe inte" +
-	"rval:\x02Probe timeout:\x02Failures tolerated:\x02Current endpoint:\x02L" +
-	"ast handshake:\x02Traffic:\x02Probe result:\x02Latency:\x02Failures in a" +
-	" row:\x02Assessment:\x02Shows what the tunnel check is seeing. The actua" +
-	"l checking and reconnecting is done by the tunnel service.\x02&Probe now" +
-	"\x02disabled\x02not used, judging by handshake age\x02not configured\x02" +
-	"no probe target is configured\x02no probe configured\x02(unavailable: %[" +
-	"1]v)\x02(unavailable)\x02the tunnel is not running\x02(none)\x02no peer " +
-	"in the running configuration\x02never\x02received %[1]s, sent %[2]s\x02S" +
-	"hows what the tunnel check is seeing. The actual checking and reconnecti" +
-	"ng is done by the tunnel service. Last check: %[1]s\x02the tunnel is car" +
-	"rying traffic\x02no answer yet (%[1]d of %[2]d failures)\x02the tunnel l" +
-	"ooks down; the service should be re-resolving the endpoint\x02cannot be " +
-	"judged: no probe target and no PersistentKeepalive\x02no handshake has c" +
-	"ompleted yet\x02no handshake for %[1]v, past the %[2]v threshold\x02Reco" +
-	"nnect settings – %[1]s\x02&Reconnect automatically if the endpoint addre" +
-	"ss changes\x02Applies to this tunnel only, and is stored in its configur" +
-	"ation as AutoReconnect. The tunnel service reads it, so changing it rest" +
-	"arts the tunnel.\x02Probe &target:\x02Something inside the tunnel that a" +
-	"nswers, such as 10.122.10.1:80, optionally with a path for the HTTP meth" +
-	"od, such as 10.122.10.1:80/healthz. Leave it empty to judge the tunnel b" +
-	"y handshake age instead.\x02Probe &interval (seconds):\x02How often the " +
-	"tunnel service probes. Empty means %[1]d.\x02Probe &timeout (seconds):" +
-	"\x02How long a single probe may take before it counts as a failure. Empt" +
-	"y means %[1]d; it is capped at the interval.\x02Failures &tolerated:\x02" +
-	"How many probes in a row may fail before the service re-resolves the end" +
-	"point. Empty means %[1]d.\x02&Webhook:\x02Optional URL that receives a t" +
-	"ext message whenever the tunnel is declared down, recovers, or fails to " +
-	"recover.\x02Probe &method:\x02HTTP request (any answer counts)\x02TCP co" +
-	"nnection\x02Invalid probe interval\x02Invalid probe timeout\x02Invalid f" +
-	"ailure threshold\x02Invalid probe target\x02‘%[1]s’ is not a whole numbe" +
-	"r\x02The value has to be between %[1]d and %[2]d\x02Deactivated\x02&Reco" +
-	"nnect status\x02Probe this tunnel from the inside and show what comes ba" +
-	"ck: the current endpoint, how long ago the last handshake was, whether a" +
-	" probe answers and how long it takes. Refreshes on its own.\x02Reconnect" +
-	" &parameters\x02Turn automatic reconnecting on or off for this tunnel, a" +
-	"nd change what is probed, how often, with what timeout, and after how ma" +
-	"ny failures something is done about it.\x02http2: Framer %[1]p: failed t" +
-	"o decode just-written frame\x02http2: Framer %[1]p: wrote %[2]v\x02http2" +
-	": Framer %[1]p: read %[2]v\x02http2: decoded hpack field %+[1]v"
+	"\x02Probe method must be http or tcp\x02Network check mode must be all, " +
+	"any or off\x02Too many network check targets, at most %[1]d are allowed" +
+	"\x02Network check targets must be literal addresses such as 223.5.5.5:44" +
+	"3, because the check has to work while name resolution does not\x02Inval" +
+	"id %[1]s\x02%[1]s must be between 1 and 65535\x02Invalid webhook URL: %[" +
+	"1]v\x02Webhook URL must use http or https\x02Webhook URL is missing a ho" +
+	"st\x02probe interval\x02probe timeout\x02failure threshold\x02Feature lo" +
+	"g – %[1]s\x02Reading %[1]s…\x02Show &in folder\x02&Refresh\x02&Copy all" +
+	"\x02There is no log file yet. The tunnel service creates it when the tun" +
+	"nel starts.\x02Unable to read the log file: %[1]v\x02Feature log\x02Reco" +
+	"nnect status – %[1]s\x02Tunnel:\x02Automatic reconnect:\x02Probe method:" +
+	"\x02Probe target:\x02Probe interval:\x02Probe timeout:\x02Failures toler" +
+	"ated:\x02Current endpoint:\x02Last handshake:\x02Traffic:\x02Probe resul" +
+	"t:\x02Latency:\x02Failures in a row:\x02Network check:\x02Network:\x02Ne" +
+	"twork detail:\x02Assessment:\x02Shows what the tunnel check is seeing. T" +
+	"he actual checking and reconnecting is done by the tunnel service.\x02&V" +
+	"iew log\x02Shows this feature's own log for this tunnel: what the watchd" +
+	"og decided and why, with the state of the machine's network at each deci" +
+	"sion. It is written beside the shared log but kept separate from it, so " +
+	"a long outage can still be explained afterwards.\x02&Probe now\x02disabl" +
+	"ed\x02not used, judging by handshake age\x02not configured\x02off, every" +
+	" attempt is made\x02on, any failing check means the network is down\x02o" +
+	"n, all checks have to fail\x02no probe target is configured\x02no probe " +
+	"configured\x02not checked, disabled in the settings\x02(not measured)" +
+	"\x02the machine has a working network\x02the machine has no usable netwo" +
+	"rk\x02(unavailable: %[1]v)\x02(unavailable)\x02the tunnel is not running" +
+	"\x02(none)\x02no peer in the running configuration\x02never\x02received " +
+	"%[1]s, sent %[2]s\x02Shows what the tunnel check is seeing. The actual c" +
+	"hecking and reconnecting is done by the tunnel service. Last check: %[1]" +
+	"s\x02the tunnel is carrying traffic\x02the tunnel is down and automatic " +
+	"reconnect is switched off, so nothing will be done about it\x02no answer" +
+	" yet (%[1]d of %[2]d failures): %[3]s\x02the tunnel is down and the mach" +
+	"ine has no network: the service is holding off until the network returns" +
+	", then it rebuilds the tunnel\x02the tunnel is down: the service keeps r" +
+	"etrying (re-resolve, rebuild the peer, rotate the port); the network che" +
+	"ck is off, so it cannot tell that the machine is offline\x02the tunnel i" +
+	"s down while the machine has a network: the service is recovering it (re" +
+	"-resolve, rebuild the peer, rotate the port)\x02cannot be judged: no pro" +
+	"be target and no PersistentKeepalive\x02no handshake has completed yet" +
+	"\x02no handshake for %[1]v, past the %[2]v threshold\x02Reconnect settin" +
+	"gs – %[1]s\x02&Reconnect automatically if the endpoint address changes" +
+	"\x02Applies to this tunnel only, and is stored in its configuration as A" +
+	"utoReconnect. The tunnel service reads it, so changing it restarts the t" +
+	"unnel.\x02Probe &target:\x02Something inside the tunnel that answers, su" +
+	"ch as 10.122.10.1:80, optionally with a path for the HTTP method, such a" +
+	"s 10.122.10.1:80/healthz. Leave it empty to judge the tunnel by handshak" +
+	"e age instead.\x02Probe &interval (seconds):\x02How often the tunnel ser" +
+	"vice probes. Empty means %[1]d.\x02Probe &timeout (seconds):\x02How long" +
+	" a single probe may take before it counts as a failure. Empty means %[1]" +
+	"d; it is capped at the interval.\x02Failures &tolerated:\x02How many pro" +
+	"bes in a row may fail before the service re-resolves the endpoint. Empty" +
+	" means %[1]d.\x02&Webhook:\x02Optional URL that receives a text message " +
+	"whenever the tunnel is declared down, recovers, or fails to recover.\x02" +
+	"Probe &method:\x02HTTP request (any answer counts)\x02TCP connection\x02" +
+	"&Network check:\x02On, only stop when every check fails (recommended)" +
+	"\x02On, stop as soon as one check fails\x02Off, always keep trying\x02Be" +
+	"fore recovering the tunnel, the service asks whether this machine has a " +
+	"network at all: the routing table, a ping to the gateway, a TCP connecti" +
+	"on to a public address and a DNS query, all of them without using the tu" +
+	"nnel. While the machine is offline there is nothing to recover, and the " +
+	"attempts only waste lookups and burn through the escalation; the tunnel " +
+	"is rebuilt the moment the network returns. Stored as ReconnectNetCheck." +
+	"\x02Check &targets:\x02Comma-separated addresses the network check conne" +
+	"cts to, such as 223.5.5.5:443, 1.1.1.1:443. A bare address means port 44" +
+	"3. Leave it empty to use the built-in set: %[1]s. Stored as ReconnectNet" +
+	"CheckTargets.\x02Invalid probe interval\x02Invalid probe timeout\x02Inva" +
+	"lid failure threshold\x02Invalid probe target\x02Invalid network check t" +
+	"argets\x02‘%[1]s’ is not a whole number\x02The value has to be between %" +
+	"[1]d and %[2]d\x02Deactivated\x02&Reconnect status\x02Probe this tunnel " +
+	"from the inside and show what comes back: the current endpoint, how long" +
+	" ago the last handshake was, whether a probe answers and how long it tak" +
+	"es. Refreshes on its own.\x02Reconnect &parameters\x02Turn automatic rec" +
+	"onnecting on or off for this tunnel, and change what is probed, how ofte" +
+	"n, with what timeout, and after how many failures something is done abou" +
+	"t it.\x02http2: Framer %[1]p: failed to decode just-written frame\x02htt" +
+	"p2: Framer %[1]p: wrote %[2]v\x02http2: Framer %[1]p: read %[2]v\x02http" +
+	"2: decoded hpack field %+[1]v"
 
-var es_ESIndex = []uint32{ // 255 elements
+var es_ESIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000006, 0x00000006, 0x00000044,
 	0x00000058, 0x00000077, 0x000000c5, 0x000000ff,
@@ -1787,8 +1942,19 @@ var es_ESIndex = []uint32{ // 255 elements
 	0x00001788, 0x00001788, 0x00001788, 0x00001788,
 	0x00001788, 0x00001788, 0x00001788, 0x00001788,
 	0x00001788, 0x00001788, 0x00001788, 0x00001788,
-	0x00001788, 0x00001788, 0x00001788,
-} // Size: 1044 bytes
+	0x00001788, 0x00001788, 0x00001788, 0x00001788,
+	// Entry 100 - 11F
+	0x00001788, 0x00001788, 0x00001788, 0x00001788,
+	0x00001788, 0x00001788, 0x00001788, 0x00001788,
+	0x00001788, 0x00001788, 0x00001788, 0x00001788,
+	0x00001788, 0x00001788, 0x00001788, 0x00001788,
+	0x00001788, 0x00001788, 0x00001788, 0x00001788,
+	0x00001788, 0x00001788, 0x00001788, 0x00001788,
+	0x00001788, 0x00001788, 0x00001788, 0x00001788,
+	0x00001788, 0x00001788, 0x00001788, 0x00001788,
+	// Entry 120 - 13F
+	0x00001788,
+} // Size: 1180 bytes
 
 const es_ESData string = "" + // Size: 6024 bytes
 	"\x02Error\x02(sin argumento): eleve e instale el servicio de administrad" +
@@ -1886,7 +2052,7 @@ const es_ESData string = "" + // Size: 6024 bytes
 	"pleto!\x02%[1]d B\x02%.2[1]f KiB\x02%.2[1]f MiB\x02%.2[1]f GiB\x02%.2[1]" +
 	"f TiB\x02Estado:\x02Estado: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var etIndex = []uint32{ // 255 elements
+var etIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000005, 0x00000010, 0x00000047,
 	0x00000060, 0x00000071, 0x000000b9, 0x00000101,
@@ -1958,8 +2124,19 @@ var etIndex = []uint32{ // 255 elements
 	0x00001522, 0x00001522, 0x00001522, 0x00001522,
 	0x00001522, 0x00001522, 0x00001522, 0x00001522,
 	0x00001522, 0x00001522, 0x00001522, 0x00001522,
-	0x00001522, 0x00001522, 0x00001522,
-} // Size: 1044 bytes
+	0x00001522, 0x00001522, 0x00001522, 0x00001522,
+	// Entry 100 - 11F
+	0x00001522, 0x00001522, 0x00001522, 0x00001522,
+	0x00001522, 0x00001522, 0x00001522, 0x00001522,
+	0x00001522, 0x00001522, 0x00001522, 0x00001522,
+	0x00001522, 0x00001522, 0x00001522, 0x00001522,
+	0x00001522, 0x00001522, 0x00001522, 0x00001522,
+	0x00001522, 0x00001522, 0x00001522, 0x00001522,
+	0x00001522, 0x00001522, 0x00001522, 0x00001522,
+	0x00001522, 0x00001522, 0x00001522, 0x00001522,
+	// Entry 120 - 13F
+	0x00001522,
+} // Size: 1180 bytes
 
 const etData string = "" + // Size: 5410 bytes
 	"\x02Viga\x04\x00\x01 \x06\x02Viga:\x02(tühi muutuja): paigalda haldustee" +
@@ -2049,7 +2226,7 @@ const etData string = "" + // Size: 5410 bytes
 	"1]f\u00a0KiB\x02%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%.2[1]f\u00a0TiB" +
 	"\x02Staatus:\x02Staatus: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var faIndex = []uint32{ // 255 elements
+var faIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000007, 0x00000014, 0x00000068,
 	0x00000087, 0x000000ab, 0x0000010b, 0x0000016e,
@@ -2121,8 +2298,19 @@ var faIndex = []uint32{ // 255 elements
 	0x0000200e, 0x0000200e, 0x0000200e, 0x0000200e,
 	0x0000200e, 0x0000200e, 0x0000200e, 0x0000200e,
 	0x0000200e, 0x0000200e, 0x0000200e, 0x0000200e,
-	0x0000200e, 0x0000200e, 0x0000200e,
-} // Size: 1044 bytes
+	0x0000200e, 0x0000200e, 0x0000200e, 0x0000200e,
+	// Entry 100 - 11F
+	0x0000200e, 0x0000200e, 0x0000200e, 0x0000200e,
+	0x0000200e, 0x0000200e, 0x0000200e, 0x0000200e,
+	0x0000200e, 0x0000200e, 0x0000200e, 0x0000200e,
+	0x0000200e, 0x0000200e, 0x0000200e, 0x0000200e,
+	0x0000200e, 0x0000200e, 0x0000200e, 0x0000200e,
+	0x0000200e, 0x0000200e, 0x0000200e, 0x0000200e,
+	0x0000200e, 0x0000200e, 0x0000200e, 0x0000200e,
+	0x0000200e, 0x0000200e, 0x0000200e, 0x0000200e,
+	// Entry 120 - 13F
+	0x0000200e,
+} // Size: 1180 bytes
 
 const faData string = "" + // Size: 8206 bytes
 	"\x02خطا\x04\x00\x01 \x08\x02خطا:\x02(بدون ورودیی): سرویس مدیریت را ارتقا" +
@@ -2212,7 +2400,7 @@ const faData string = "" + // Size: 8206 bytes
 	"%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%.2[1]f\u00a0TiB\x02، \x02، \x02" +
 	"وضعیت:\x02وضعیت: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var fiIndex = []uint32{ // 255 elements
+var fiIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000006, 0x00000012, 0x00000062,
 	0x0000007b, 0x00000091, 0x000000f6, 0x0000013a,
@@ -2284,8 +2472,19 @@ var fiIndex = []uint32{ // 255 elements
 	0x00001631, 0x00001631, 0x00001631, 0x00001631,
 	0x00001631, 0x00001631, 0x00001631, 0x00001631,
 	0x00001631, 0x00001631, 0x00001631, 0x00001631,
-	0x00001631, 0x00001631, 0x00001631,
-} // Size: 1044 bytes
+	0x00001631, 0x00001631, 0x00001631, 0x00001631,
+	// Entry 100 - 11F
+	0x00001631, 0x00001631, 0x00001631, 0x00001631,
+	0x00001631, 0x00001631, 0x00001631, 0x00001631,
+	0x00001631, 0x00001631, 0x00001631, 0x00001631,
+	0x00001631, 0x00001631, 0x00001631, 0x00001631,
+	0x00001631, 0x00001631, 0x00001631, 0x00001631,
+	0x00001631, 0x00001631, 0x00001631, 0x00001631,
+	0x00001631, 0x00001631, 0x00001631, 0x00001631,
+	0x00001631, 0x00001631, 0x00001631, 0x00001631,
+	// Entry 120 - 13F
+	0x00001631,
+} // Size: 1180 bytes
 
 const fiData string = "" + // Size: 5681 bytes
 	"\x02Virhe\x04\x00\x01 \x07\x02Virhe:\x02(ei määrityksiä): suorita järjes" +
@@ -2377,7 +2576,7 @@ const fiData string = "" + // Size: 5681 bytes
 	"\x02%[1]d B\x02%.2[1]f\u00a0KiB\x02%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB" +
 	"\x02%.2[1]f\u00a0TiB\x02Tila:\x02Tila: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var frIndex = []uint32{ // 255 elements
+var frIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000007, 0x00000015, 0x00000054,
 	0x00000071, 0x00000091, 0x000000d9, 0x00000120,
@@ -2449,8 +2648,19 @@ var frIndex = []uint32{ // 255 elements
 	0x00001884, 0x00001884, 0x00001884, 0x00001884,
 	0x00001884, 0x00001884, 0x00001884, 0x00001884,
 	0x00001884, 0x00001884, 0x00001884, 0x00001884,
-	0x00001884, 0x00001884, 0x00001884,
-} // Size: 1044 bytes
+	0x00001884, 0x00001884, 0x00001884, 0x00001884,
+	// Entry 100 - 11F
+	0x00001884, 0x00001884, 0x00001884, 0x00001884,
+	0x00001884, 0x00001884, 0x00001884, 0x00001884,
+	0x00001884, 0x00001884, 0x00001884, 0x00001884,
+	0x00001884, 0x00001884, 0x00001884, 0x00001884,
+	0x00001884, 0x00001884, 0x00001884, 0x00001884,
+	0x00001884, 0x00001884, 0x00001884, 0x00001884,
+	0x00001884, 0x00001884, 0x00001884, 0x00001884,
+	0x00001884, 0x00001884, 0x00001884, 0x00001884,
+	// Entry 120 - 13F
+	0x00001884,
+} // Size: 1180 bytes
 
 const frData string = "" + // Size: 6276 bytes
 	"\x02Erreur\x04\x00\x01 \x09\x02Erreur :\x02(sans argument) : élever et i" +
@@ -2551,7 +2761,7 @@ const frData string = "" + // Size: 6276 bytes
 	"\u00a0Kio\x02%.2[1]f\u00a0Mio\x02%.2[1]f\u00a0Gio\x02%.2[1]f\u00a0Tio" +
 	"\x02 \x02État :\x02État : %[1]s\x02%[1]s : %[2]q\x02MTU :"
 
-var heIndex = []uint32{ // 255 elements
+var heIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x0000000b, 0x0000001c, 0x00000070,
 	0x0000008b, 0x000000b0, 0x000000f8, 0x00000144,
@@ -2623,8 +2833,19 @@ var heIndex = []uint32{ // 255 elements
 	0x00001c74, 0x00001c74, 0x00001c74, 0x00001c74,
 	0x00001c74, 0x00001c74, 0x00001c74, 0x00001c74,
 	0x00001c74, 0x00001c74, 0x00001c74, 0x00001c74,
-	0x00001c74, 0x00001c74, 0x00001c74,
-} // Size: 1044 bytes
+	0x00001c74, 0x00001c74, 0x00001c74, 0x00001c74,
+	// Entry 100 - 11F
+	0x00001c74, 0x00001c74, 0x00001c74, 0x00001c74,
+	0x00001c74, 0x00001c74, 0x00001c74, 0x00001c74,
+	0x00001c74, 0x00001c74, 0x00001c74, 0x00001c74,
+	0x00001c74, 0x00001c74, 0x00001c74, 0x00001c74,
+	0x00001c74, 0x00001c74, 0x00001c74, 0x00001c74,
+	0x00001c74, 0x00001c74, 0x00001c74, 0x00001c74,
+	0x00001c74, 0x00001c74, 0x00001c74, 0x00001c74,
+	0x00001c74, 0x00001c74, 0x00001c74, 0x00001c74,
+	// Entry 120 - 13F
+	0x00001c74,
+} // Size: 1180 bytes
 
 const heData string = "" + // Size: 7284 bytes
 	"\x02שגיאה\x04\x00\x01 \x0c\x02שגיאה:\x02(ללא ארגומנט): העלאת הרשאות והתק" +
@@ -2705,7 +2926,7 @@ const heData string = "" + // Size: 7284 bytes
 	"נהל המערכת לעדכן.\x02מצב: ממתין למנהל המערכת\x02מצב: ממתין לשירות העדכו" +
 	"ן\x02שגיאה: %[1]v. אנא נסה שוב.\x02מצב: הושלם!\x02מצב:\x02מצב: %[1]s"
 
-var hiIndex = []uint32{ // 255 elements
+var hiIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000013, 0x0000002c, 0x000000e1,
 	0x00000101, 0x00000131, 0x000001f7, 0x00000293,
@@ -2777,8 +2998,19 @@ var hiIndex = []uint32{ // 255 elements
 	0x00002e17, 0x00002e17, 0x00002e17, 0x00002e17,
 	0x00002e17, 0x00002e17, 0x00002e17, 0x00002e17,
 	0x00002e17, 0x00002e17, 0x00002e17, 0x00002e17,
-	0x00002e17, 0x00002e17, 0x00002e17,
-} // Size: 1044 bytes
+	0x00002e17, 0x00002e17, 0x00002e17, 0x00002e17,
+	// Entry 100 - 11F
+	0x00002e17, 0x00002e17, 0x00002e17, 0x00002e17,
+	0x00002e17, 0x00002e17, 0x00002e17, 0x00002e17,
+	0x00002e17, 0x00002e17, 0x00002e17, 0x00002e17,
+	0x00002e17, 0x00002e17, 0x00002e17, 0x00002e17,
+	0x00002e17, 0x00002e17, 0x00002e17, 0x00002e17,
+	0x00002e17, 0x00002e17, 0x00002e17, 0x00002e17,
+	0x00002e17, 0x00002e17, 0x00002e17, 0x00002e17,
+	0x00002e17, 0x00002e17, 0x00002e17, 0x00002e17,
+	// Entry 120 - 13F
+	0x00002e17,
+} // Size: 1180 bytes
 
 const hiData string = "" + // Size: 11799 bytes
 	"\x02त्रुटि\x04\x00\x01 \x14\x02त्रुटि:\x02(कोई आर्ग्युमेंट नहीं): अधिकार" +
@@ -2866,7 +3098,7 @@ const hiData string = "" + // Size: 11799 bytes
 	"\x02स्थिति: अद्यतनकर्ता सेवा की प्रतीक्षा में\x02त्रुटि: %[1]v. कृपया पु" +
 	"नः प्रयास करें।\x02स्थिति: पूर्ण!\x02स्थिति:\x02स्थिति: %[1]s"
 
-var huIndex = []uint32{ // 255 elements
+var huIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000005, 0x00000010, 0x00000068,
 	0x00000083, 0x0000009e, 0x000000df, 0x00000129,
@@ -2938,8 +3170,19 @@ var huIndex = []uint32{ // 255 elements
 	0x000017ba, 0x000017ba, 0x000017ba, 0x000017ba,
 	0x000017ba, 0x000017ba, 0x000017ba, 0x000017ba,
 	0x000017ba, 0x000017ba, 0x000017ba, 0x000017ba,
-	0x000017ba, 0x000017ba, 0x000017ba,
-} // Size: 1044 bytes
+	0x000017ba, 0x000017ba, 0x000017ba, 0x000017ba,
+	// Entry 100 - 11F
+	0x000017ba, 0x000017ba, 0x000017ba, 0x000017ba,
+	0x000017ba, 0x000017ba, 0x000017ba, 0x000017ba,
+	0x000017ba, 0x000017ba, 0x000017ba, 0x000017ba,
+	0x000017ba, 0x000017ba, 0x000017ba, 0x000017ba,
+	0x000017ba, 0x000017ba, 0x000017ba, 0x000017ba,
+	0x000017ba, 0x000017ba, 0x000017ba, 0x000017ba,
+	0x000017ba, 0x000017ba, 0x000017ba, 0x000017ba,
+	0x000017ba, 0x000017ba, 0x000017ba, 0x000017ba,
+	// Entry 120 - 13F
+	0x000017ba,
+} // Size: 1180 bytes
 
 const huData string = "" + // Size: 6074 bytes
 	"\x02Hiba\x04\x00\x01 \x06\x02Hiba:\x02(argumentum nélkül): jogosultságok" +
@@ -3033,7 +3276,7 @@ const huData string = "" + // Size: 6074 bytes
 	"Hiba: %[1]v. Próbálja meg újra.\x02Állapot: Befejezve!\x02Állapot:\x02Ál" +
 	"lapot: %[1]s"
 
-var idIndex = []uint32{ // 255 elements
+var idIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x0000000a, 0x0000001a, 0x00000057,
 	0x00000072, 0x00000084, 0x000000cf, 0x0000010e,
@@ -3105,8 +3348,19 @@ var idIndex = []uint32{ // 255 elements
 	0x000013f4, 0x000013f4, 0x000013f4, 0x000013f4,
 	0x000013f4, 0x000013f4, 0x000013f4, 0x000013f4,
 	0x000013f4, 0x000013f4, 0x000013f4, 0x000013f4,
-	0x000013f4, 0x000013f4, 0x000013f4,
-} // Size: 1044 bytes
+	0x000013f4, 0x000013f4, 0x000013f4, 0x000013f4,
+	// Entry 100 - 11F
+	0x000013f4, 0x000013f4, 0x000013f4, 0x000013f4,
+	0x000013f4, 0x000013f4, 0x000013f4, 0x000013f4,
+	0x000013f4, 0x000013f4, 0x000013f4, 0x000013f4,
+	0x000013f4, 0x000013f4, 0x000013f4, 0x000013f4,
+	0x000013f4, 0x000013f4, 0x000013f4, 0x000013f4,
+	0x000013f4, 0x000013f4, 0x000013f4, 0x000013f4,
+	0x000013f4, 0x000013f4, 0x000013f4, 0x000013f4,
+	0x000013f4, 0x000013f4, 0x000013f4, 0x000013f4,
+	// Entry 120 - 13F
+	0x000013f4,
+} // Size: 1180 bytes
 
 const idData string = "" + // Size: 5108 bytes
 	"\x02Kesalahan\x04\x00\x01 \x0b\x02Kesalahan:\x02(tidak ada argumen): nai" +
@@ -3192,7 +3446,7 @@ const idData string = "" + // Size: 5108 bytes
 	"\x02%.2[1]f KiB\x02%.2[1]f MiB\x02%.2[1]f GiB\x02%.2[1]f TiB\x02Status:" +
 	"\x02Status: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var itIndex = []uint32{ // 255 elements
+var itIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000007, 0x00000014, 0x00000051,
 	0x0000006a, 0x00000082, 0x000000ca, 0x00000109,
@@ -3264,8 +3518,19 @@ var itIndex = []uint32{ // 255 elements
 	0x000016c0, 0x000016c0, 0x000016c0, 0x000016c0,
 	0x000016c0, 0x000016c0, 0x000016c0, 0x000016c0,
 	0x000016c0, 0x000016c0, 0x000016c0, 0x000016c0,
-	0x000016c0, 0x000016c0, 0x000016c0,
-} // Size: 1044 bytes
+	0x000016c0, 0x000016c0, 0x000016c0, 0x000016c0,
+	// Entry 100 - 11F
+	0x000016c0, 0x000016c0, 0x000016c0, 0x000016c0,
+	0x000016c0, 0x000016c0, 0x000016c0, 0x000016c0,
+	0x000016c0, 0x000016c0, 0x000016c0, 0x000016c0,
+	0x000016c0, 0x000016c0, 0x000016c0, 0x000016c0,
+	0x000016c0, 0x000016c0, 0x000016c0, 0x000016c0,
+	0x000016c0, 0x000016c0, 0x000016c0, 0x000016c0,
+	0x000016c0, 0x000016c0, 0x000016c0, 0x000016c0,
+	0x000016c0, 0x000016c0, 0x000016c0, 0x000016c0,
+	// Entry 120 - 13F
+	0x000016c0,
+} // Size: 1180 bytes
 
 const itData string = "" + // Size: 5824 bytes
 	"\x02Errore\x04\x00\x01 \x08\x02Errore:\x02(nessun argomento): eleva e in" +
@@ -3362,7 +3627,7 @@ const itData string = "" + // Size: 5824 bytes
 	"\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%.2[1]f\u00a0TiB\x02 \x02Stato:\x02Stat" +
 	"o: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var jaIndex = []uint32{ // 255 elements
+var jaIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x0000000a, 0x0000001a, 0x00000077,
 	0x00000091, 0x000000b6, 0x00000102, 0x0000015c,
@@ -3434,8 +3699,19 @@ var jaIndex = []uint32{ // 255 elements
 	0x00001a18, 0x00001a18, 0x00001a18, 0x00001a18,
 	0x00001a18, 0x00001a18, 0x00001a18, 0x00001a18,
 	0x00001a18, 0x00001a18, 0x00001a18, 0x00001a18,
-	0x00001a18, 0x00001a18, 0x00001a18,
-} // Size: 1044 bytes
+	0x00001a18, 0x00001a18, 0x00001a18, 0x00001a18,
+	// Entry 100 - 11F
+	0x00001a18, 0x00001a18, 0x00001a18, 0x00001a18,
+	0x00001a18, 0x00001a18, 0x00001a18, 0x00001a18,
+	0x00001a18, 0x00001a18, 0x00001a18, 0x00001a18,
+	0x00001a18, 0x00001a18, 0x00001a18, 0x00001a18,
+	0x00001a18, 0x00001a18, 0x00001a18, 0x00001a18,
+	0x00001a18, 0x00001a18, 0x00001a18, 0x00001a18,
+	0x00001a18, 0x00001a18, 0x00001a18, 0x00001a18,
+	0x00001a18, 0x00001a18, 0x00001a18, 0x00001a18,
+	// Entry 120 - 13F
+	0x00001a18,
+} // Size: 1180 bytes
 
 const jaData string = "" + // Size: 6680 bytes
 	"\x02エラー\x04\x00\x01 \x0b\x02エラー:\x02(引数なし): 管理者権限でmanagerサービスをインストールしてくだ" +
@@ -3494,7 +3770,7 @@ const jaData string = "" + // Size: 6680 bytes
 	"\x02%.2[1]f\u00a0TiB\x02、\x02 \x02状態:\x02状態: %[1]s\x02%[1]s: %[2]q\x02MT" +
 	"U:"
 
-var koIndex = []uint32{ // 255 elements
+var koIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000007, 0x00000014, 0x0000004b,
 	0x00000062, 0x00000073, 0x000000bc, 0x0000010c,
@@ -3566,8 +3842,19 @@ var koIndex = []uint32{ // 255 elements
 	0x000016a3, 0x000016a3, 0x000016a3, 0x000016a3,
 	0x000016a3, 0x000016a3, 0x000016a3, 0x000016a3,
 	0x000016a3, 0x000016a3, 0x000016a3, 0x000016a3,
-	0x000016a3, 0x000016a3, 0x000016a3,
-} // Size: 1044 bytes
+	0x000016a3, 0x000016a3, 0x000016a3, 0x000016a3,
+	// Entry 100 - 11F
+	0x000016a3, 0x000016a3, 0x000016a3, 0x000016a3,
+	0x000016a3, 0x000016a3, 0x000016a3, 0x000016a3,
+	0x000016a3, 0x000016a3, 0x000016a3, 0x000016a3,
+	0x000016a3, 0x000016a3, 0x000016a3, 0x000016a3,
+	0x000016a3, 0x000016a3, 0x000016a3, 0x000016a3,
+	0x000016a3, 0x000016a3, 0x000016a3, 0x000016a3,
+	0x000016a3, 0x000016a3, 0x000016a3, 0x000016a3,
+	0x000016a3, 0x000016a3, 0x000016a3, 0x000016a3,
+	// Entry 120 - 13F
+	0x000016a3,
+} // Size: 1180 bytes
 
 const koData string = "" + // Size: 5795 bytes
 	"\x02오류\x04\x00\x01 \x08\x02오류:\x02(인수 없음): 관리자 서비스 상승 및 설치\x02사용: %[1]s " +
@@ -3624,7 +3911,7 @@ const koData string = "" + // Size: 5795 bytes
 	"\u00a0KiB\x02%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%.2[1]f\u00a0TiB" +
 	"\x02상태:\x02상태: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var lbIndex = []uint32{ // 255 elements
+var lbIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000007, 0x00000014, 0x0000006b,
 	0x00000086, 0x0000009e, 0x000000f2, 0x0000013b,
@@ -3696,8 +3983,19 @@ var lbIndex = []uint32{ // 255 elements
 	0x000018aa, 0x000018aa, 0x000018aa, 0x000018aa,
 	0x000018aa, 0x000018aa, 0x000018aa, 0x000018aa,
 	0x000018aa, 0x000018aa, 0x000018aa, 0x000018aa,
-	0x000018aa, 0x000018aa, 0x000018aa,
-} // Size: 1044 bytes
+	0x000018aa, 0x000018aa, 0x000018aa, 0x000018aa,
+	// Entry 100 - 11F
+	0x000018aa, 0x000018aa, 0x000018aa, 0x000018aa,
+	0x000018aa, 0x000018aa, 0x000018aa, 0x000018aa,
+	0x000018aa, 0x000018aa, 0x000018aa, 0x000018aa,
+	0x000018aa, 0x000018aa, 0x000018aa, 0x000018aa,
+	0x000018aa, 0x000018aa, 0x000018aa, 0x000018aa,
+	0x000018aa, 0x000018aa, 0x000018aa, 0x000018aa,
+	0x000018aa, 0x000018aa, 0x000018aa, 0x000018aa,
+	0x000018aa, 0x000018aa, 0x000018aa, 0x000018aa,
+	// Entry 120 - 13F
+	0x000018aa,
+} // Size: 1180 bytes
 
 const lbData string = "" + // Size: 6314 bytes
 	"\x02Feeler\x04\x00\x01 \x08\x02Feeler:\x02(Keen Argument): Als Administr" +
@@ -3799,7 +4097,7 @@ const lbData string = "" + // Size: 6314 bytes
 	"1]f\u00a0GiB\x02%.2[1]f\u00a0TiB\x02, \x02, \x02Status:\x02Status: %[1]s" +
 	"\x02%[1]s: %[2]q\x02MTU:"
 
-var nbIndex = []uint32{ // 255 elements
+var nbIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000005, 0x00000010, 0x00000052,
 	0x00000067, 0x00000079, 0x000000b3, 0x00000100,
@@ -3871,8 +4169,19 @@ var nbIndex = []uint32{ // 255 elements
 	0x0000144b, 0x0000144b, 0x0000144b, 0x0000144b,
 	0x0000144b, 0x0000144b, 0x0000144b, 0x0000144b,
 	0x0000144b, 0x0000144b, 0x0000144b, 0x0000144b,
-	0x0000144b, 0x0000144b, 0x0000144b,
-} // Size: 1044 bytes
+	0x0000144b, 0x0000144b, 0x0000144b, 0x0000144b,
+	// Entry 100 - 11F
+	0x0000144b, 0x0000144b, 0x0000144b, 0x0000144b,
+	0x0000144b, 0x0000144b, 0x0000144b, 0x0000144b,
+	0x0000144b, 0x0000144b, 0x0000144b, 0x0000144b,
+	0x0000144b, 0x0000144b, 0x0000144b, 0x0000144b,
+	0x0000144b, 0x0000144b, 0x0000144b, 0x0000144b,
+	0x0000144b, 0x0000144b, 0x0000144b, 0x0000144b,
+	0x0000144b, 0x0000144b, 0x0000144b, 0x0000144b,
+	0x0000144b, 0x0000144b, 0x0000144b, 0x0000144b,
+	// Entry 120 - 13F
+	0x0000144b,
+} // Size: 1180 bytes
 
 const nbData string = "" + // Size: 5195 bytes
 	"\x02Feil\x04\x00\x01 \x06\x02Feil:\x02(ingen argument): hev rettigheter " +
@@ -3959,7 +4268,7 @@ const nbData string = "" + // Size: 5195 bytes
 	"r på administrator\x02Status: Venter på oppdateringstjenesten\x02Feil: %" +
 	"[1]v. Prøv igjen.\x02Status: Fullført!"
 
-var nlIndex = []uint32{ // 255 elements
+var nlIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x0000000c, 0x00000017, 0x0000005a,
 	0x00000078, 0x0000008f, 0x000000d2, 0x00000115,
@@ -4031,8 +4340,19 @@ var nlIndex = []uint32{ // 255 elements
 	0x000015fb, 0x000015fb, 0x000015fb, 0x000015fb,
 	0x000015fb, 0x000015fb, 0x000015fb, 0x000015fb,
 	0x000015fb, 0x000015fb, 0x000015fb, 0x000015fb,
-	0x000015fb, 0x000015fb, 0x000015fb,
-} // Size: 1044 bytes
+	0x000015fb, 0x000015fb, 0x000015fb, 0x000015fb,
+	// Entry 100 - 11F
+	0x000015fb, 0x000015fb, 0x000015fb, 0x000015fb,
+	0x000015fb, 0x000015fb, 0x000015fb, 0x000015fb,
+	0x000015fb, 0x000015fb, 0x000015fb, 0x000015fb,
+	0x000015fb, 0x000015fb, 0x000015fb, 0x000015fb,
+	0x000015fb, 0x000015fb, 0x000015fb, 0x000015fb,
+	0x000015fb, 0x000015fb, 0x000015fb, 0x000015fb,
+	0x000015fb, 0x000015fb, 0x000015fb, 0x000015fb,
+	0x000015fb, 0x000015fb, 0x000015fb, 0x000015fb,
+	// Entry 120 - 13F
+	0x000015fb,
+} // Size: 1180 bytes
 
 const nlData string = "" + // Size: 5627 bytes
 	"\x02Foutmelding\x04\x00\x01 \x06\x02Fout:\x02(geen argumenten): Verhoog " +
@@ -4127,7 +4447,7 @@ const nlData string = "" + // Size: 5627 bytes
 	"\u00a0GiB\x02%.2[1]f\u00a0TiB\x02 \x02Status:\x02Status: %[1]s\x02%[1]s:" +
 	" %[2]q\x02MTU:"
 
-var nn_NOIndex = []uint32{ // 255 elements
+var nn_NOIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000005, 0x00000010, 0x0000004b,
 	0x00000060, 0x00000071, 0x000000ab, 0x000000f4,
@@ -4199,8 +4519,19 @@ var nn_NOIndex = []uint32{ // 255 elements
 	0x00001467, 0x00001467, 0x00001467, 0x00001467,
 	0x00001467, 0x00001467, 0x00001467, 0x00001467,
 	0x00001467, 0x00001467, 0x00001467, 0x00001467,
-	0x00001467, 0x00001467, 0x00001467,
-} // Size: 1044 bytes
+	0x00001467, 0x00001467, 0x00001467, 0x00001467,
+	// Entry 100 - 11F
+	0x00001467, 0x00001467, 0x00001467, 0x00001467,
+	0x00001467, 0x00001467, 0x00001467, 0x00001467,
+	0x00001467, 0x00001467, 0x00001467, 0x00001467,
+	0x00001467, 0x00001467, 0x00001467, 0x00001467,
+	0x00001467, 0x00001467, 0x00001467, 0x00001467,
+	0x00001467, 0x00001467, 0x00001467, 0x00001467,
+	0x00001467, 0x00001467, 0x00001467, 0x00001467,
+	0x00001467, 0x00001467, 0x00001467, 0x00001467,
+	// Entry 120 - 13F
+	0x00001467,
+} // Size: 1180 bytes
 
 const nn_NOData string = "" + // Size: 5223 bytes
 	"\x02Feil\x04\x00\x01 \x06\x02Feil:\x02(ingen argument): hev rettar og in" +
@@ -4287,7 +4618,7 @@ const nn_NOData string = "" + // Size: 5223 bytes
 	"atere.\x02Status: Ventar på administrator\x02Status: Ventar på oppdateri" +
 	"ngstenesta\x02Feil: %[1]v. Prøv igjen.\x02Status: Ferdig!"
 
-var pa_INIndex = []uint32{ // 255 elements
+var pa_INIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000010, 0x00000026, 0x000000c0,
 	0x000000e0, 0x0000010d, 0x0000019a, 0x00000238,
@@ -4359,8 +4690,19 @@ var pa_INIndex = []uint32{ // 255 elements
 	0x00002dfe, 0x00002dfe, 0x00002dfe, 0x00002dfe,
 	0x00002dfe, 0x00002dfe, 0x00002dfe, 0x00002dfe,
 	0x00002dfe, 0x00002dfe, 0x00002dfe, 0x00002dfe,
-	0x00002dfe, 0x00002dfe, 0x00002dfe,
-} // Size: 1044 bytes
+	0x00002dfe, 0x00002dfe, 0x00002dfe, 0x00002dfe,
+	// Entry 100 - 11F
+	0x00002dfe, 0x00002dfe, 0x00002dfe, 0x00002dfe,
+	0x00002dfe, 0x00002dfe, 0x00002dfe, 0x00002dfe,
+	0x00002dfe, 0x00002dfe, 0x00002dfe, 0x00002dfe,
+	0x00002dfe, 0x00002dfe, 0x00002dfe, 0x00002dfe,
+	0x00002dfe, 0x00002dfe, 0x00002dfe, 0x00002dfe,
+	0x00002dfe, 0x00002dfe, 0x00002dfe, 0x00002dfe,
+	0x00002dfe, 0x00002dfe, 0x00002dfe, 0x00002dfe,
+	0x00002dfe, 0x00002dfe, 0x00002dfe, 0x00002dfe,
+	// Entry 120 - 13F
+	0x00002dfe,
+} // Size: 1180 bytes
 
 const pa_INData string = "" + // Size: 11774 bytes
 	"\x02ਗ਼ਲਤੀ\x04\x00\x01 \x11\x02ਗ਼ਲਤੀ:\x02(ਕੋਈ ਆਰਗੂਮੈਂਟ ਨਹੀਂ): ਅਧਿਕਾਰ ਉਚਾਈ" +
@@ -4449,7 +4791,7 @@ const pa_INData string = "" + // Size: 11774 bytes
 	"1]f\u00a0KiB\x02%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%.2[1]f\u00a0TiB" +
 	"\x02ਸਥਿਤੀ:\x02ਸਥਿਤੀ: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var plIndex = []uint32{ // 255 elements
+var plIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000007, 0x00000014, 0x0000005c,
 	0x00000074, 0x0000008b, 0x000000d9, 0x00000117,
@@ -4521,8 +4863,19 @@ var plIndex = []uint32{ // 255 elements
 	0x000018b4, 0x000018b4, 0x000018b4, 0x000018b4,
 	0x000018b4, 0x000018b4, 0x000018b4, 0x000018b4,
 	0x000018b4, 0x000018b4, 0x000018b4, 0x000018b4,
-	0x000018b4, 0x000018b4, 0x000018b4,
-} // Size: 1044 bytes
+	0x000018b4, 0x000018b4, 0x000018b4, 0x000018b4,
+	// Entry 100 - 11F
+	0x000018b4, 0x000018b4, 0x000018b4, 0x000018b4,
+	0x000018b4, 0x000018b4, 0x000018b4, 0x000018b4,
+	0x000018b4, 0x000018b4, 0x000018b4, 0x000018b4,
+	0x000018b4, 0x000018b4, 0x000018b4, 0x000018b4,
+	0x000018b4, 0x000018b4, 0x000018b4, 0x000018b4,
+	0x000018b4, 0x000018b4, 0x000018b4, 0x000018b4,
+	0x000018b4, 0x000018b4, 0x000018b4, 0x000018b4,
+	0x000018b4, 0x000018b4, 0x000018b4, 0x000018b4,
+	// Entry 120 - 13F
+	0x000018b4,
+} // Size: 1180 bytes
 
 const plData string = "" + // Size: 6324 bytes
 	"\x02Błąd\x04\x00\x01 \x08\x02Błąd:\x02(brak argumentu): Podnieś uprawnie" +
@@ -4625,7 +4978,7 @@ const plData string = "" + // Size: 6324 bytes
 	"2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%.2[1]f\u00a0TiB\x02Status:\x02Sta" +
 	"tus: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var pt_BRIndex = []uint32{ // 255 elements
+var pt_BRIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000005, 0x00000010, 0x0000004a,
 	0x0000005e, 0x0000007b, 0x000000cd, 0x0000010d,
@@ -4697,8 +5050,19 @@ var pt_BRIndex = []uint32{ // 255 elements
 	0x0000169f, 0x0000169f, 0x0000169f, 0x0000169f,
 	0x0000169f, 0x0000169f, 0x0000169f, 0x0000169f,
 	0x0000169f, 0x0000169f, 0x0000169f, 0x0000169f,
-	0x0000169f, 0x0000169f, 0x0000169f,
-} // Size: 1044 bytes
+	0x0000169f, 0x0000169f, 0x0000169f, 0x0000169f,
+	// Entry 100 - 11F
+	0x0000169f, 0x0000169f, 0x0000169f, 0x0000169f,
+	0x0000169f, 0x0000169f, 0x0000169f, 0x0000169f,
+	0x0000169f, 0x0000169f, 0x0000169f, 0x0000169f,
+	0x0000169f, 0x0000169f, 0x0000169f, 0x0000169f,
+	0x0000169f, 0x0000169f, 0x0000169f, 0x0000169f,
+	0x0000169f, 0x0000169f, 0x0000169f, 0x0000169f,
+	0x0000169f, 0x0000169f, 0x0000169f, 0x0000169f,
+	0x0000169f, 0x0000169f, 0x0000169f, 0x0000169f,
+	// Entry 120 - 13F
+	0x0000169f,
+} // Size: 1180 bytes
 
 const pt_BRData string = "" + // Size: 5791 bytes
 	"\x02Erro\x04\x00\x01 \x06\x02Erro:\x02(sem argumento): elevar e instalar" +
@@ -4792,7 +5156,7 @@ const pt_BRData string = "" + // Size: 5791 bytes
 	"\x02%.2[1]f GiB\x02%.2[1]f TiB\x02Status:\x02Status: %[1]s\x02%[1]s: %[2" +
 	"]q\x02MTU:"
 
-var pt_PTIndex = []uint32{ // 255 elements
+var pt_PTIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000005, 0x00000010, 0x00000045,
 	0x00000062, 0x00000080, 0x000000d2, 0x00000112,
@@ -4864,8 +5228,19 @@ var pt_PTIndex = []uint32{ // 255 elements
 	0x000016eb, 0x000016eb, 0x000016eb, 0x000016eb,
 	0x000016eb, 0x000016eb, 0x000016eb, 0x000016eb,
 	0x000016eb, 0x000016eb, 0x000016eb, 0x000016eb,
-	0x000016eb, 0x000016eb, 0x000016eb,
-} // Size: 1044 bytes
+	0x000016eb, 0x000016eb, 0x000016eb, 0x000016eb,
+	// Entry 100 - 11F
+	0x000016eb, 0x000016eb, 0x000016eb, 0x000016eb,
+	0x000016eb, 0x000016eb, 0x000016eb, 0x000016eb,
+	0x000016eb, 0x000016eb, 0x000016eb, 0x000016eb,
+	0x000016eb, 0x000016eb, 0x000016eb, 0x000016eb,
+	0x000016eb, 0x000016eb, 0x000016eb, 0x000016eb,
+	0x000016eb, 0x000016eb, 0x000016eb, 0x000016eb,
+	0x000016eb, 0x000016eb, 0x000016eb, 0x000016eb,
+	0x000016eb, 0x000016eb, 0x000016eb, 0x000016eb,
+	// Entry 120 - 13F
+	0x000016eb,
+} // Size: 1180 bytes
 
 const pt_PTData string = "" + // Size: 5867 bytes
 	"\x02Erro\x04\x00\x01 \x06\x02Erro:\x02(sem argumento): elevar e instalar" +
@@ -4959,7 +5334,7 @@ const pt_PTData string = "" + // Size: 5867 bytes
 	"rdar pelo serviço de actualização\x02Erro: %[1]v. Tente novamente.\x02Es" +
 	"tado: concluído!\x02Estado:\x02Estado: %[1]s"
 
-var roIndex = []uint32{ // 255 elements
+var roIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000007, 0x00000014, 0x0000006a,
 	0x00000084, 0x0000009f, 0x000000de, 0x00000127,
@@ -5031,8 +5406,19 @@ var roIndex = []uint32{ // 255 elements
 	0x00001895, 0x00001895, 0x00001895, 0x00001895,
 	0x00001895, 0x00001895, 0x00001895, 0x00001895,
 	0x00001895, 0x00001895, 0x00001895, 0x00001895,
-	0x00001895, 0x00001895, 0x00001895,
-} // Size: 1044 bytes
+	0x00001895, 0x00001895, 0x00001895, 0x00001895,
+	// Entry 100 - 11F
+	0x00001895, 0x00001895, 0x00001895, 0x00001895,
+	0x00001895, 0x00001895, 0x00001895, 0x00001895,
+	0x00001895, 0x00001895, 0x00001895, 0x00001895,
+	0x00001895, 0x00001895, 0x00001895, 0x00001895,
+	0x00001895, 0x00001895, 0x00001895, 0x00001895,
+	0x00001895, 0x00001895, 0x00001895, 0x00001895,
+	0x00001895, 0x00001895, 0x00001895, 0x00001895,
+	0x00001895, 0x00001895, 0x00001895, 0x00001895,
+	// Entry 120 - 13F
+	0x00001895,
+} // Size: 1180 bytes
 
 const roData string = "" + // Size: 6293 bytes
 	"\x02Eroare\x04\x00\x01 \x08\x02Eroare:\x02(fără argument): obținere drep" +
@@ -5134,7 +5520,7 @@ const roData string = "" + // Size: 6293 bytes
 	"\u00a0B\x02%.2[1]f\u00a0KiB\x02%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%" +
 	".2[1]f\u00a0TiB\x02Stare:\x02Stare: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var ruIndex = []uint32{ // 255 elements
+var ruIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x0000000d, 0x00000020, 0x000000bc,
 	0x000000e7, 0x0000011a, 0x0000017d, 0x000001fd,
@@ -5206,8 +5592,19 @@ var ruIndex = []uint32{ // 255 elements
 	0x0000265e, 0x0000265e, 0x0000265e, 0x0000265e,
 	0x0000265e, 0x0000265e, 0x0000265e, 0x0000265e,
 	0x0000265e, 0x0000265e, 0x0000265e, 0x0000265e,
-	0x0000265e, 0x0000265e, 0x0000265e,
-} // Size: 1044 bytes
+	0x0000265e, 0x0000265e, 0x0000265e, 0x0000265e,
+	// Entry 100 - 11F
+	0x0000265e, 0x0000265e, 0x0000265e, 0x0000265e,
+	0x0000265e, 0x0000265e, 0x0000265e, 0x0000265e,
+	0x0000265e, 0x0000265e, 0x0000265e, 0x0000265e,
+	0x0000265e, 0x0000265e, 0x0000265e, 0x0000265e,
+	0x0000265e, 0x0000265e, 0x0000265e, 0x0000265e,
+	0x0000265e, 0x0000265e, 0x0000265e, 0x0000265e,
+	0x0000265e, 0x0000265e, 0x0000265e, 0x0000265e,
+	0x0000265e, 0x0000265e, 0x0000265e, 0x0000265e,
+	// Entry 120 - 13F
+	0x0000265e,
+} // Size: 1180 bytes
 
 const ruData string = "" + // Size: 9822 bytes
 	"\x02Ошибка\x04\x00\x01 \x0e\x02Ошибка:\x02(нет аргумента): получить прав" +
@@ -5307,7 +5704,7 @@ const ruData string = "" + // Size: 9822 bytes
 	"2[1]f КиБ\x02%.2[1]f МиБ\x02%.2[1]f ГиБ\x02%.2[1]f ТиБ\x02Статус:\x02Ста" +
 	"тус: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var si_LKIndex = []uint32{ // 255 elements
+var si_LKIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000013, 0x00000026, 0x000000bc,
 	0x000000df, 0x0000010f, 0x000001aa, 0x00000236,
@@ -5379,8 +5776,19 @@ var si_LKIndex = []uint32{ // 255 elements
 	0x00002edb, 0x00002edb, 0x00002edb, 0x00002edb,
 	0x00002edb, 0x00002edb, 0x00002edb, 0x00002edb,
 	0x00002edb, 0x00002edb, 0x00002edb, 0x00002edb,
-	0x00002edb, 0x00002edb, 0x00002edb,
-} // Size: 1044 bytes
+	0x00002edb, 0x00002edb, 0x00002edb, 0x00002edb,
+	// Entry 100 - 11F
+	0x00002edb, 0x00002edb, 0x00002edb, 0x00002edb,
+	0x00002edb, 0x00002edb, 0x00002edb, 0x00002edb,
+	0x00002edb, 0x00002edb, 0x00002edb, 0x00002edb,
+	0x00002edb, 0x00002edb, 0x00002edb, 0x00002edb,
+	0x00002edb, 0x00002edb, 0x00002edb, 0x00002edb,
+	0x00002edb, 0x00002edb, 0x00002edb, 0x00002edb,
+	0x00002edb, 0x00002edb, 0x00002edb, 0x00002edb,
+	0x00002edb, 0x00002edb, 0x00002edb, 0x00002edb,
+	// Entry 120 - 13F
+	0x00002edb,
+} // Size: 1180 bytes
 
 const si_LKData string = "" + // Size: 11995 bytes
 	"\x02දෝෂයකි\x04\x00\x01 \x0e\x02දෝෂය:\x02(තර්කයක් නැත): කළමනාකරු සේවාව ඉහ" +
@@ -5472,7 +5880,7 @@ const si_LKData string = "" + // Size: 11995 bytes
 	".බ. %.2[1]f\x02තත්\u200dවය:\x02තත්\u200dවය: %[1]s\x02%[1]s: %[2]q\x02MTU" +
 	":"
 
-var skIndex = []uint32{ // 255 elements
+var skIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000006, 0x00000012, 0x0000006a,
 	0x00000084, 0x000000a3, 0x000000dd, 0x0000012a,
@@ -5544,8 +5952,19 @@ var skIndex = []uint32{ // 255 elements
 	0x000018de, 0x000018de, 0x000018de, 0x000018de,
 	0x000018de, 0x000018de, 0x000018de, 0x000018de,
 	0x000018de, 0x000018de, 0x000018de, 0x000018de,
-	0x000018de, 0x000018de, 0x000018de,
-} // Size: 1044 bytes
+	0x000018de, 0x000018de, 0x000018de, 0x000018de,
+	// Entry 100 - 11F
+	0x000018de, 0x000018de, 0x000018de, 0x000018de,
+	0x000018de, 0x000018de, 0x000018de, 0x000018de,
+	0x000018de, 0x000018de, 0x000018de, 0x000018de,
+	0x000018de, 0x000018de, 0x000018de, 0x000018de,
+	0x000018de, 0x000018de, 0x000018de, 0x000018de,
+	0x000018de, 0x000018de, 0x000018de, 0x000018de,
+	0x000018de, 0x000018de, 0x000018de, 0x000018de,
+	0x000018de, 0x000018de, 0x000018de, 0x000018de,
+	// Entry 120 - 13F
+	0x000018de,
+} // Size: 1180 bytes
 
 const skData string = "" + // Size: 6366 bytes
 	"\x02Chyba\x04\x00\x01 \x07\x02Chyba:\x02(bez argumentu): získať administ" +
@@ -5646,7 +6065,7 @@ const skData string = "" + // Size: 6366 bytes
 	"\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%.2[1]f\u00a0TiB\x02 \x02Stav:\x02Stav:" +
 	" %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var slIndex = []uint32{ // 255 elements
+var slIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000007, 0x00000014, 0x00000065,
 	0x0000007d, 0x00000096, 0x000000ce, 0x00000114,
@@ -5718,8 +6137,19 @@ var slIndex = []uint32{ // 255 elements
 	0x00001719, 0x00001719, 0x00001719, 0x00001719,
 	0x00001719, 0x00001719, 0x00001719, 0x00001719,
 	0x00001719, 0x00001719, 0x00001719, 0x00001719,
-	0x00001719, 0x00001719, 0x00001719,
-} // Size: 1044 bytes
+	0x00001719, 0x00001719, 0x00001719, 0x00001719,
+	// Entry 100 - 11F
+	0x00001719, 0x00001719, 0x00001719, 0x00001719,
+	0x00001719, 0x00001719, 0x00001719, 0x00001719,
+	0x00001719, 0x00001719, 0x00001719, 0x00001719,
+	0x00001719, 0x00001719, 0x00001719, 0x00001719,
+	0x00001719, 0x00001719, 0x00001719, 0x00001719,
+	0x00001719, 0x00001719, 0x00001719, 0x00001719,
+	0x00001719, 0x00001719, 0x00001719, 0x00001719,
+	0x00001719, 0x00001719, 0x00001719, 0x00001719,
+	// Entry 120 - 13F
+	0x00001719,
+} // Size: 1180 bytes
 
 const slData string = "" + // Size: 5913 bytes
 	"\x02Napaka\x04\x00\x01 \x08\x02Napaka:\x02(brez argumenta): povzdigni na" +
@@ -5819,7 +6249,7 @@ const slData string = "" + // Size: 5913 bytes
 	"\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%.2[1]f\u00a0TiB\x02 \x02Status:\x02Sta" +
 	"tus: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var srIndex = []uint32{ // 255 elements
+var srIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x0000000d, 0x00000020, 0x0000009d,
 	0x000000be, 0x000000e9, 0x00000144, 0x000001af,
@@ -5891,8 +6321,19 @@ var srIndex = []uint32{ // 255 elements
 	0x000023e3, 0x000023e3, 0x000023e3, 0x000023e3,
 	0x000023e3, 0x000023e3, 0x000023e3, 0x000023e3,
 	0x000023e3, 0x000023e3, 0x000023e3, 0x000023e3,
-	0x000023e3, 0x000023e3, 0x000023e3,
-} // Size: 1044 bytes
+	0x000023e3, 0x000023e3, 0x000023e3, 0x000023e3,
+	// Entry 100 - 11F
+	0x000023e3, 0x000023e3, 0x000023e3, 0x000023e3,
+	0x000023e3, 0x000023e3, 0x000023e3, 0x000023e3,
+	0x000023e3, 0x000023e3, 0x000023e3, 0x000023e3,
+	0x000023e3, 0x000023e3, 0x000023e3, 0x000023e3,
+	0x000023e3, 0x000023e3, 0x000023e3, 0x000023e3,
+	0x000023e3, 0x000023e3, 0x000023e3, 0x000023e3,
+	0x000023e3, 0x000023e3, 0x000023e3, 0x000023e3,
+	0x000023e3, 0x000023e3, 0x000023e3, 0x000023e3,
+	// Entry 120 - 13F
+	0x000023e3,
+} // Size: 1180 bytes
 
 const srData string = "" + // Size: 9187 bytes
 	"\x02Грешка\x04\x00\x01 \x0e\x02Грешка:\x02(без аргумента): повишава прив" +
@@ -5985,7 +6426,7 @@ const srData string = "" + // Size: 9187 bytes
 	"р\x02Статус: Чека се сервис за ажурирање\x02Грешка: %[1]v. Покушајте по" +
 	"ново.\x02Статус: Завршено!\x02Статус:\x02Статус: %[1]s"
 
-var sv_SEIndex = []uint32{ // 255 elements
+var sv_SEIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000004, 0x0000000e, 0x00000046,
 	0x00000062, 0x00000079, 0x000000b9, 0x00000109,
@@ -6057,8 +6498,19 @@ var sv_SEIndex = []uint32{ // 255 elements
 	0x000014ff, 0x000014ff, 0x000014ff, 0x000014ff,
 	0x000014ff, 0x000014ff, 0x000014ff, 0x000014ff,
 	0x000014ff, 0x000014ff, 0x000014ff, 0x000014ff,
-	0x000014ff, 0x000014ff, 0x000014ff,
-} // Size: 1044 bytes
+	0x000014ff, 0x000014ff, 0x000014ff, 0x000014ff,
+	// Entry 100 - 11F
+	0x000014ff, 0x000014ff, 0x000014ff, 0x000014ff,
+	0x000014ff, 0x000014ff, 0x000014ff, 0x000014ff,
+	0x000014ff, 0x000014ff, 0x000014ff, 0x000014ff,
+	0x000014ff, 0x000014ff, 0x000014ff, 0x000014ff,
+	0x000014ff, 0x000014ff, 0x000014ff, 0x000014ff,
+	0x000014ff, 0x000014ff, 0x000014ff, 0x000014ff,
+	0x000014ff, 0x000014ff, 0x000014ff, 0x000014ff,
+	0x000014ff, 0x000014ff, 0x000014ff, 0x000014ff,
+	// Entry 120 - 13F
+	0x000014ff,
+} // Size: 1180 bytes
 
 const sv_SEData string = "" + // Size: 5375 bytes
 	"\x02Fel\x04\x00\x01 \x05\x02Fel:\x02(inget argument): höj och installera" +
@@ -6147,7 +6599,7 @@ const sv_SEData string = "" + // Size: 5375 bytes
 	"\x02%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%.2[1]f\u00a0TiB\x02Status:" +
 	"\x02Status: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var trIndex = []uint32{ // 255 elements
+var trIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000005, 0x00000010, 0x0000005e,
 	0x00000078, 0x00000094, 0x000000d8, 0x0000011d,
@@ -6219,8 +6671,19 @@ var trIndex = []uint32{ // 255 elements
 	0x000015ce, 0x000015ce, 0x000015ce, 0x000015ce,
 	0x000015ce, 0x000015ce, 0x000015ce, 0x000015ce,
 	0x000015ce, 0x000015ce, 0x000015ce, 0x000015ce,
-	0x000015ce, 0x000015ce, 0x000015ce,
-} // Size: 1044 bytes
+	0x000015ce, 0x000015ce, 0x000015ce, 0x000015ce,
+	// Entry 100 - 11F
+	0x000015ce, 0x000015ce, 0x000015ce, 0x000015ce,
+	0x000015ce, 0x000015ce, 0x000015ce, 0x000015ce,
+	0x000015ce, 0x000015ce, 0x000015ce, 0x000015ce,
+	0x000015ce, 0x000015ce, 0x000015ce, 0x000015ce,
+	0x000015ce, 0x000015ce, 0x000015ce, 0x000015ce,
+	0x000015ce, 0x000015ce, 0x000015ce, 0x000015ce,
+	0x000015ce, 0x000015ce, 0x000015ce, 0x000015ce,
+	0x000015ce, 0x000015ce, 0x000015ce, 0x000015ce,
+	// Entry 120 - 13F
+	0x000015ce,
+} // Size: 1180 bytes
 
 const trData string = "" + // Size: 5582 bytes
 	"\x02Hata\x04\x00\x01 \x06\x02Hata:\x02(parametre belirtilmediyse): gerek" +
@@ -6308,7 +6771,7 @@ const trData string = "" + // Size: 5582 bytes
 	"1]f\u00a0KiB\x02%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%.2[1]f\u00a0TiB" +
 	"\x02Durum:\x02Durum: %[1]s\x02%[1]s: %[2]q\x02MTU:"
 
-var ukIndex = []uint32{ // 255 elements
+var ukIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x0000000f, 0x00000024, 0x000000a3,
 	0x000000cc, 0x000000ff, 0x00000159, 0x000001d3,
@@ -6380,8 +6843,19 @@ var ukIndex = []uint32{ // 255 elements
 	0x00002507, 0x00002507, 0x00002507, 0x00002507,
 	0x00002507, 0x00002507, 0x00002507, 0x00002507,
 	0x00002507, 0x00002507, 0x00002507, 0x00002507,
-	0x00002507, 0x00002507, 0x00002507,
-} // Size: 1044 bytes
+	0x00002507, 0x00002507, 0x00002507, 0x00002507,
+	// Entry 100 - 11F
+	0x00002507, 0x00002507, 0x00002507, 0x00002507,
+	0x00002507, 0x00002507, 0x00002507, 0x00002507,
+	0x00002507, 0x00002507, 0x00002507, 0x00002507,
+	0x00002507, 0x00002507, 0x00002507, 0x00002507,
+	0x00002507, 0x00002507, 0x00002507, 0x00002507,
+	0x00002507, 0x00002507, 0x00002507, 0x00002507,
+	0x00002507, 0x00002507, 0x00002507, 0x00002507,
+	0x00002507, 0x00002507, 0x00002507, 0x00002507,
+	// Entry 120 - 13F
+	0x00002507,
+} // Size: 1180 bytes
 
 const ukData string = "" + // Size: 9479 bytes
 	"\x02Помилка\x04\x00\x01 \x10\x02Помилка:\x02(немає аргумента): отримати " +
@@ -6479,7 +6953,7 @@ const ukData string = "" + // Size: 9479 bytes
 	"\x02%.2[1]f МБ\x02%.2[1]f ГБ\x02%.2[1]f TiB\x02Статус:\x02Статус: %[1]s" +
 	"\x02%[1]s: %[2]q\x02MTU:"
 
-var viIndex = []uint32{ // 255 elements
+var viIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000006, 0x00000012, 0x0000005f,
 	0x0000007b, 0x00000094, 0x000000f2, 0x00000145,
@@ -6551,8 +7025,19 @@ var viIndex = []uint32{ // 255 elements
 	0x00001715, 0x00001715, 0x00001715, 0x00001715,
 	0x00001715, 0x00001715, 0x00001715, 0x00001715,
 	0x00001715, 0x00001715, 0x00001715, 0x00001715,
-	0x00001715, 0x00001715, 0x00001715,
-} // Size: 1044 bytes
+	0x00001715, 0x00001715, 0x00001715, 0x00001715,
+	// Entry 100 - 11F
+	0x00001715, 0x00001715, 0x00001715, 0x00001715,
+	0x00001715, 0x00001715, 0x00001715, 0x00001715,
+	0x00001715, 0x00001715, 0x00001715, 0x00001715,
+	0x00001715, 0x00001715, 0x00001715, 0x00001715,
+	0x00001715, 0x00001715, 0x00001715, 0x00001715,
+	0x00001715, 0x00001715, 0x00001715, 0x00001715,
+	0x00001715, 0x00001715, 0x00001715, 0x00001715,
+	0x00001715, 0x00001715, 0x00001715, 0x00001715,
+	// Entry 120 - 13F
+	0x00001715,
+} // Size: 1180 bytes
 
 const viData string = "" + // Size: 5909 bytes
 	"\x02Lỗi\x04\x00\x01 \x07\x02Lỗi:\x02(không có tham số): nâng quyền và cà" +
@@ -6632,7 +7117,7 @@ const viData string = "" + // Size: 5909 bytes
 	"i.\x02Trạng thái: Hoàn tất!\x02%[1]d B\x02%.2[1]f KiB\x02%.2[1]f MiB\x02" +
 	"%.2[1]f GiB\x02%.2[1]f TiB\x02Trạng thái:\x02Trạng thái: %[1]s"
 
-var zh_CNIndex = []uint32{ // 255 elements
+var zh_CNIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000007, 0x00000014, 0x0000003d,
 	0x00000054, 0x00000064, 0x00000098, 0x000000d6,
@@ -6684,30 +7169,41 @@ var zh_CNIndex = []uint32{ // 255 elements
 	0x000010ad, 0x000010ba, 0x000010c7, 0x000010cb,
 	0x000010cd, 0x000010d5, 0x000010e3, 0x000010f1,
 	0x000010f6, 0x0000110a, 0x0000111d, 0x00001140,
-	0x0000114c, 0x0000116e, 0x00001188, 0x000011b0,
-	0x000011cc, 0x000011d9, 0x000011e6, 0x000011f3,
-	0x0000120e, 0x00001216, 0x00001224, 0x00001232,
+	0x0000116e, 0x000011a0, 0x00001221, 0x0000122d,
+	0x0000124f, 0x00001269, 0x00001291, 0x000012ad,
+	0x000012ba, 0x000012c7, 0x000012d4, 0x000012e9,
 	// Entry C0 - DF
-	0x00001240, 0x0000124e, 0x0000125c, 0x00001270,
-	0x00001284, 0x00001292, 0x0000129a, 0x000012a8,
-	0x000012b0, 0x000012be, 0x000012c6, 0x00001315,
-	0x00001327, 0x00001331, 0x00001353, 0x0000135d,
-	0x00001373, 0x00001383, 0x00001396, 0x000013a2,
-	0x000013b5, 0x000013bb, 0x000013dd, 0x000013e4,
-	0x00001400, 0x00001462, 0x0000147b, 0x000014a3,
-	0x000014e6, 0x00001530, 0x00001549, 0x00001579,
+	0x000012ff, 0x00001319, 0x00001324, 0x00001335,
+	0x0000137b, 0x0000139c, 0x000013a9, 0x000013c4,
+	0x000013cc, 0x000013da, 0x000013e8, 0x000013f6,
+	0x00001404, 0x00001412, 0x00001426, 0x0000143a,
+	0x00001448, 0x00001450, 0x0000145e, 0x00001466,
+	0x00001474, 0x00001484, 0x0000148e, 0x0000149e,
+	0x000014a6, 0x000014f5, 0x00001506, 0x000015eb,
+	0x000015fd, 0x00001607, 0x00001629, 0x00001633,
 	// Entry E0 - FF
-	0x0000158e, 0x000015b5, 0x0000163d, 0x00001650,
-	0x000016f8, 0x00001713, 0x0000174a, 0x00001765,
-	0x000017d2, 0x000017eb, 0x0000183d, 0x00001850,
-	0x000018b7, 0x000018ca, 0x000018f1, 0x000018fc,
-	0x0000190f, 0x00001922, 0x00001935, 0x00001948,
-	0x00001960, 0x00001987, 0x00001991, 0x000019a9,
-	0x00001a42, 0x00001a54, 0x00001adc, 0x00001adc,
-	0x00001adc, 0x00001adc, 0x00001adc,
-} // Size: 1044 bytes
+	0x0000165e, 0x0000168f, 0x000016c3, 0x000016d9,
+	0x000016e9, 0x0000170e, 0x00001721, 0x00001734,
+	0x0000174d, 0x00001760, 0x0000176c, 0x0000177f,
+	0x00001785, 0x000017a7, 0x000017ae, 0x000017ca,
+	0x0000182c, 0x00001845, 0x00001885, 0x000018bf,
+	0x00001926, 0x000019c6, 0x00001a36, 0x00001a80,
+	0x00001a99, 0x00001ac9, 0x00001ade, 0x00001b05,
+	0x00001b8d, 0x00001ba0, 0x00001c48, 0x00001c63,
+	// Entry 100 - 11F
+	0x00001c9a, 0x00001cb5, 0x00001d22, 0x00001d3b,
+	0x00001d8d, 0x00001da0, 0x00001e07, 0x00001e1a,
+	0x00001e41, 0x00001e4c, 0x00001e60, 0x00001e9d,
+	0x00001ec2, 0x00001ede, 0x0000203d, 0x00002051,
+	0x00002117, 0x0000212a, 0x0000213d, 0x00002150,
+	0x00002163, 0x0000217c, 0x00002194, 0x000021bb,
+	0x000021c5, 0x000021dd, 0x00002276, 0x00002288,
+	0x00002310, 0x00002310, 0x00002310, 0x00002310,
+	// Entry 120 - 13F
+	0x00002310,
+} // Size: 1180 bytes
 
-const zh_CNData string = "" + // Size: 6876 bytes
+const zh_CNData string = "" + // Size: 8976 bytes
 	"\x02错误\x04\x00\x01 \x08\x02错误:\x02(无参数): 提升并安装管理服务\x02用法: %[1]s [\x0a%[2" +
 	"]s]\x02命令行选项\x02无法确定该进程是否在WOW64下运行: %[1]v\x02您必须在此计算机上使用原生版本的 WireGuard。" +
 	"\x02无法打开当前进程令牌: %[1]v\x02WireGuard 可能只能被内建的 %[1]s 小组中的成员使用。\x02WireGuard" +
@@ -6751,27 +7247,41 @@ const zh_CNData string = "" + // Size: 6876 bytes
 	"联系系统管理员进行更新。\x02状态: 等待管理员\x02状态: 等待更新服务\x02错误: %[1]v。请重试。\x02状态: 完成！" +
 	"\x02%[1]d B\x02%.2[1]f\u00a0KiB\x02%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB" +
 	"\x02%.2[1]f\u00a0TiB\x02、\x02 \x02状态:\x02状态: %[1]s\x02%[1]s：%[2]q\x02MTU" +
-	":\x02开/关取值无效\x02探测路径无效\x02探测方式只能是 http 或 tcp\x02%[1]s无效\x02%[1]s必须在 1 到 " +
-	"65535 之间\x02告警地址无效: %[1]v\x02告警地址必须使用 http 或 https\x02告警地址缺少主机名\x02探测间隔" +
-	"\x02探测超时\x02失败阈值\x02重连检测状态 - %[1]s\x02隧道:\x02自动重连:\x02探测方式:\x02探测地址:\x02" +
-	"探测间隔:\x02探测超时:\x02容忍失败次数:\x02当前对端地址:\x02上次握手:\x02流量:\x02探测结果:\x02延迟:" +
-	"\x02连续失败:\x02判定:\x02显示隧道检测的结果。实际的检测与重连由隧道服务执行。\x02立即探测 (&P)\x02已停用\x02未启" +
-	"用，按握手时间判定\x02未配置\x02未配置探测地址\x02未配置探测\x02(不可用: %[1]v)\x02(不可用)\x02隧道未在运" +
-	"行\x02(无)\x02运行中的配置里没有对端\x02从未\x02接收 %[1]s，发送 %[2]s\x02显示隧道检测的结果。实际的检测与" +
-	"重连由隧道服务执行。最近检查: %[1]s\x02隧道正在正常传输\x02尚未响应（%[1]d/%[2]d 次失败）\x02隧道看起来已断，" +
-	"服务应当正在重新解析对端地址\x02无法判定: 既没有探测地址，也没有设置 PersistentKeepalive\x02还没有完成过握手" +
-	"\x02已 %[1]v 没有握手，超过 %[2]v 的阈值\x02重连参数 - %[1]s\x02对端地址变化时自动重连 (&R)\x02只对本" +
-	"隧道生效，作为 AutoReconnect 存在它的配置里。该设置由隧道服务读取，因此修改后会重启隧道。\x02探测地址 (&T):\x02" +
-	"隧道内一个会响应的地址，例如 10.122.10.1:80；用 HTTP 方式时可以带路径，例如 10.122.10.1:80/health" +
-	"z。留空则改为按握手时间判定。\x02探测间隔（秒）(&I):\x02隧道服务多久探测一次。留空表示 %[1]d。\x02探测超时（秒）(&O)" +
-	":\x02单次探测最多等多久，超过算失败。留空表示 %[1]d；会被限制在不超过探测间隔。\x02容忍失败次数 (&F):\x02连续失败多少次" +
-	"后服务才重新解析对端地址。留空表示 %[1]d。\x02告警地址 (&W):\x02可选。隧道被判定断开、恢复、或恢复失败时，向该地址推送一" +
-	"条文本消息。\x02探测方式 (&M):\x02HTTP 请求（任何响应都算通）\x02TCP 连接\x02探测间隔无效\x02探测超时无效" +
-	"\x02失败阈值无效\x02探测地址无效\x02「%[1]s」不是整数\x02取值必须在 %[1]d 到 %[2]d 之间\x02已断开\x02" +
-	"隧道检测状态 (&R)\x02从隧道内部探测这条隧道并显示结果: 当前对端地址、上次握手距今多久、探测是否有响应以及耗时。会自动刷新。" +
-	"\x02参数编辑 (&P)\x02打开或关闭这条隧道的自动重连，并设置探测什么、多久探一次、超时多久、连续失败多少次才动作。"
+	":\x02开/关取值无效\x02探测路径无效\x02探测方式只能是 http 或 tcp\x02网络检测方式只能是 all、any 或 off" +
+	"\x02网络检测目标太多，最多允许 %[1]d 个\x02网络检测目标必须是字面地址（例如 223.5.5.5:443），因为这项检测要在域名解" +
+	"析不可用时仍然有效\x02%[1]s无效\x02%[1]s必须在 1 到 65535 之间\x02告警地址无效: %[1]v\x02告警地址" +
+	"必须使用 http 或 https\x02告警地址缺少主机名\x02探测间隔\x02探测超时\x02失败阈值\x02功能日志 - %[1]s" +
+	"\x02正在读取 %[1]s…\x02在文件夹中显示(&I)\x02刷新(&R)\x02复制全部(&C)\x02还没有日志文件。隧道服务会在隧道" +
+	"启动时创建它。\x02读取日志文件失败：%[1]v\x02功能日志\x02重连检测状态 - %[1]s\x02隧道:\x02自动重连:" +
+	"\x02探测方式:\x02探测地址:\x02探测间隔:\x02探测超时:\x02容忍失败次数:\x02当前对端地址:\x02上次握手:\x02流" +
+	"量:\x02探测结果:\x02延迟:\x02连续失败:\x02网络检测：\x02网络：\x02网络详情：\x02判定:\x02显示隧道检测的" +
+	"结果。实际的检测与重连由隧道服务执行。\x02查看日志(&L)\x02查看这条隧道的功能专属日志：看门狗每次判断了什么、依据是什么，以及当时" +
+	"本机网络的状态。它与共享日志放在同一目录但单独存放，所以长时间断网之后仍然能回溯。\x02立即探测 (&P)\x02已停用\x02未启用，按" +
+	"握手时间判定\x02未配置\x02已关闭，每次失败都会尝试恢复\x02开启，任一检测失败即判定网络中断\x02开启，所有检测都失败才判定网络" +
+	"中断\x02未配置探测地址\x02未配置探测\x02未检测（已在设置里关闭）\x02（尚未测量）\x02本机网络正常\x02本机没有可用网络" +
+	"\x02(不可用: %[1]v)\x02(不可用)\x02隧道未在运行\x02(无)\x02运行中的配置里没有对端\x02从未\x02接收 %[" +
+	"1]s，发送 %[2]s\x02显示隧道检测的结果。实际的检测与重连由隧道服务执行。最近检查: %[1]s\x02隧道正在正常传输\x02隧道不" +
+	"通，但自动重连已关闭，不会有任何动作\x02暂未收到响应（第 %[1]d/%[2]d 次失败）：%[3]s\x02隧道不通，且本机没有网络：" +
+	"服务已暂停恢复，等网络恢复后会自动重建隧道\x02隧道不通：服务正在持续重试（重解析地址 → 重建 peer → 换源端口）；网络检测已关闭" +
+	"，所以它无法判断本机是否离线\x02隧道不通，但本机网络正常：服务正在恢复（重解析地址 → 重建 peer → 换源端口）\x02无法判定:" +
+	" 既没有探测地址，也没有设置 PersistentKeepalive\x02还没有完成过握手\x02已 %[1]v 没有握手，超过 %[2]v " +
+	"的阈值\x02重连参数 - %[1]s\x02对端地址变化时自动重连 (&R)\x02只对本隧道生效，作为 AutoReconnect 存在" +
+	"它的配置里。该设置由隧道服务读取，因此修改后会重启隧道。\x02探测地址 (&T):\x02隧道内一个会响应的地址，例如 10.122.10" +
+	".1:80；用 HTTP 方式时可以带路径，例如 10.122.10.1:80/healthz。留空则改为按握手时间判定。\x02探测间隔（秒）" +
+	"(&I):\x02隧道服务多久探测一次。留空表示 %[1]d。\x02探测超时（秒）(&O):\x02单次探测最多等多久，超过算失败。留空表示 " +
+	"%[1]d；会被限制在不超过探测间隔。\x02容忍失败次数 (&F):\x02连续失败多少次后服务才重新解析对端地址。留空表示 %[1]d。" +
+	"\x02告警地址 (&W):\x02可选。隧道被判定断开、恢复、或恢复失败时，向该地址推送一条文本消息。\x02探测方式 (&M):\x02HT" +
+	"TP 请求（任何响应都算通）\x02TCP 连接\x02网络检测(&N)：\x02开启，仅当所有检测都失败时才暂停（推荐）\x02开启，任一检测" +
+	"失败即暂停\x02关闭，始终尝试恢复\x02恢复隧道之前，服务会先确认本机到底有没有网络：读路由表、ping 网关、向公网地址发一次 TCP" +
+	" 连接、再查一次 DNS，全程不经过隧道。断网期间没有可恢复的东西，那些尝试只会白白消耗解析并把升级阶梯烧光；网络一回来就立刻重建隧道。存储为 " +
+	"ReconnectNetCheck。\x02检测目标(&T)：\x02网络检测要连接的地址，逗号分隔，例如 223.5.5.5:443, 1.1" +
+	".1.1:443；只写地址时按 443 端口处理。留空则使用内置目标：%[1]s。存储为 ReconnectNetCheckTargets。" +
+	"\x02探测间隔无效\x02探测超时无效\x02失败阈值无效\x02探测地址无效\x02网络检测目标无效\x02「%[1]s」不是整数\x02取" +
+	"值必须在 %[1]d 到 %[2]d 之间\x02已断开\x02隧道检测状态 (&R)\x02从隧道内部探测这条隧道并显示结果: 当前对端地" +
+	"址、上次握手距今多久、探测是否有响应以及耗时。会自动刷新。\x02参数编辑 (&P)\x02打开或关闭这条隧道的自动重连，并设置探测什么、多" +
+	"久探一次、超时多久、连续失败多少次才动作。"
 
-var zh_TWIndex = []uint32{ // 255 elements
+var zh_TWIndex = []uint32{ // 289 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000007, 0x00000016, 0x00000046,
 	0x00000065, 0x00000075, 0x000000b3, 0x000000ee,
@@ -6843,8 +7353,19 @@ var zh_TWIndex = []uint32{ // 255 elements
 	0x000011f9, 0x000011f9, 0x000011f9, 0x000011f9,
 	0x000011f9, 0x000011f9, 0x000011f9, 0x000011f9,
 	0x000011f9, 0x000011f9, 0x000011f9, 0x000011f9,
-	0x000011f9, 0x000011f9, 0x000011f9,
-} // Size: 1044 bytes
+	0x000011f9, 0x000011f9, 0x000011f9, 0x000011f9,
+	// Entry 100 - 11F
+	0x000011f9, 0x000011f9, 0x000011f9, 0x000011f9,
+	0x000011f9, 0x000011f9, 0x000011f9, 0x000011f9,
+	0x000011f9, 0x000011f9, 0x000011f9, 0x000011f9,
+	0x000011f9, 0x000011f9, 0x000011f9, 0x000011f9,
+	0x000011f9, 0x000011f9, 0x000011f9, 0x000011f9,
+	0x000011f9, 0x000011f9, 0x000011f9, 0x000011f9,
+	0x000011f9, 0x000011f9, 0x000011f9, 0x000011f9,
+	0x000011f9, 0x000011f9, 0x000011f9, 0x000011f9,
+	// Entry 120 - 13F
+	0x000011f9,
+} // Size: 1180 bytes
 
 const zh_TWData string = "" + // Size: 4601 bytes
 	"\x02錯誤\x04\x00\x01 \x0a\x02錯誤：\x02(無參數)：提升權限並安裝管理服務\x02使用方法： %[1]s [\x0a" +
@@ -6893,4 +7414,4 @@ const zh_TWData string = "" + // Size: 4601 bytes
 	"2[1]f\u00a0KiB\x02%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%.2[1]f\u00a0T" +
 	"iB\x02、\x02 \x02狀態\x02[狀態] %[1]s\x02%[1]s： %[2]q\x02MTU"
 
-	// Total table size 317193 bytes (309KiB); checksum: 8110FCE1
+	// Total table size 326968 bytes (319KiB); checksum: F5B41734

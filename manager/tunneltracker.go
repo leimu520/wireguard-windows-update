@@ -51,6 +51,17 @@ type serviceSubscriptionState struct {
 	once    uint32
 }
 
+// finish ends the tracking wait exactly the way a satisfied callback would:
+// once, so that a give-up timer and a later notification can race without
+// double-closing anything. It exists so that a tracker that keeps watching for
+// the service manager's restart of a crashed tunnel can stop watching if that
+// restart never lands.
+func (state *serviceSubscriptionState) finish() {
+	if atomic.CompareAndSwapUint32(&state.once, 0, 1) {
+		state.done.Done()
+	}
+}
+
 var serviceSubscriptionCallbackPtr = windows.NewCallback(func(notification uint32, context uintptr) uintptr {
 	state := (*serviceSubscriptionState)(unsafe.Pointer(context))
 	if atomic.LoadUint32(&state.once) != 0 {
@@ -67,6 +78,14 @@ var serviceSubscriptionCallbackPtr = windows.NewCallback(func(notification uint3
 	}
 	return 0
 })
+
+// crashedTunnelGiveUp is how long a tracker keeps waiting for the service
+// manager's recovery actions to bring a crashed tunnel back. If the restart
+// has not happened by then, the tracker lets go, so that a later manual
+// activation can install a fresh one instead of bouncing off the stale entry.
+// The recovery actions themselves keep running; only the UI side stops
+// following them.
+const crashedTunnelGiveUp = 10 * time.Minute
 
 func svcStateToNotifyState(s uint32) uint32 {
 	switch s {
@@ -105,9 +124,14 @@ func notifyStateToTunState(s uint32) TunnelState {
 	}
 }
 
-func trackService(service *mgr.Service, callback func(status uint32) bool) error {
+func trackService(service *mgr.Service, callback func(status uint32, finish func()) bool) error {
 	var subscription uintptr
-	state := &serviceSubscriptionState{service: service, cb: callback}
+	state := &serviceSubscriptionState{service: service}
+	// Assigned below rather than in the literal: the closure calls finish on
+	// the very state it is a field of.
+	state.cb = func(status uint32) bool {
+		return callback(status, state.finish)
+	}
 	state.done.Add(1)
 	err := windows.SubscribeServiceChangeNotifications(service.Handle, windows.SC_EVENT_STATUS_CHANGE, serviceSubscriptionCallbackPtr, uintptr(unsafe.Pointer(state)), &subscription)
 	if err != nil {
@@ -117,7 +141,7 @@ func trackService(service *mgr.Service, callback func(status uint32) bool) error
 	defer windows.UnsubscribeServiceChangeNotifications(subscription)
 	status, err := service.Query()
 	if err == nil {
-		if callback(svcStateToNotifyState(uint32(status.State))) {
+		if callback(svcStateToNotifyState(uint32(status.State)), state.finish) {
 			return nil
 		}
 	}
@@ -172,9 +196,19 @@ func trackTunnelService(tunnelName string, service *mgr.Service) {
 		return
 	}
 	lastState := TunnelUnknown
-	err := trackService(service, func(status uint32) bool {
+	err := trackService(service, func(status uint32, finish func()) bool {
 		state := notifyStateToTunState(status)
 		var tunnelError error
+		// crashed marks a tunnel that had been up and then stopped with an
+		// error. Its service record must survive: the recovery actions
+		// installed with the service are what brings it back, and the service
+		// manager refuses to start a record that has been deleted. Deleting
+		// here would silently disarm those actions and return the tunnel to
+		// "down until somebody clicks connect" — the exact complaint this
+		// whole feature exists to answer. A stop with an error from a tunnel
+		// that never reached running is a different event: a failed
+		// activation, and the record is cleaned up as upstream always did.
+		crashed := false
 		if state == TunnelStopped {
 			serviceStatus, err := service.Query()
 			if err == nil {
@@ -191,7 +225,14 @@ func trackTunnelService(tunnelName string, service *mgr.Service) {
 					}
 				}
 			}
-			if tunnelError != nil {
+			if tunnelError != nil && lastState == TunnelStarted {
+				crashed = true
+				// Keep following the restart, but not forever: a tunnel the
+				// recovery actions cannot bring back must not pin this entry
+				// for good, because an activation while the entry exists is
+				// turned away and would leave its own tracker uninstalled.
+				time.AfterFunc(crashedTunnelGiveUp, finish)
+			} else if tunnelError != nil {
 				service.Delete()
 			}
 		}
@@ -208,7 +249,11 @@ func trackTunnelService(tunnelName string, service *mgr.Service) {
 		if state == TunnelUnknown && checkForDisabled() {
 			return true
 		}
-		return state == TunnelStopped
+		// A crashed tunnel stays tracked: the restart the service manager is
+		// about to perform arrives through this same subscription, and the
+		// UI follows the tunnel back to running through it. The give-up
+		// timer above closes the subscription if the restart never lands.
+		return state == TunnelStopped && !crashed
 	})
 	if err != nil && !checkForDisabled() {
 		trackedTunnelsLock.Lock()
@@ -244,6 +289,10 @@ func trackExistingTunnels() error {
 		if err != nil {
 			continue
 		}
+		// Tunnels installed by an older build do not carry the recovery policy,
+		// and the fix for "the service died and nothing brought it back" should
+		// not require reinstalling the tunnel.
+		ensureTunnelRecovery(service, serviceName)
 		go trackTunnelService(name, service)
 	}
 	return nil

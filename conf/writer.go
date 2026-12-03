@@ -85,6 +85,8 @@ func (conf *Config) ToWgQuick() string {
 	writeField(conf.Interface.Comments, "ReconnectTimeout", conf.Interface.ReconnectTimeout > 0, conf.Interface.ReconnectTimeout)
 	writeField(conf.Interface.Comments, "ReconnectThreshold", conf.Interface.ReconnectThreshold > 0, conf.Interface.ReconnectThreshold)
 	writeField(conf.Interface.Comments, "ReconnectWebhook", len(conf.Interface.ReconnectWebhook) > 0, conf.Interface.ReconnectWebhook)
+	writeField(conf.Interface.Comments, "ReconnectNetCheck", len(conf.Interface.ReconnectNetCheck) > 0, conf.Interface.ReconnectNetCheck)
+	writeField(conf.Interface.Comments, "ReconnectNetCheckTargets", len(conf.Interface.ReconnectNetCheckTargets) > 0, conf.Interface.ReconnectNetCheckTargets)
 
 	for _, peer := range conf.Peers {
 		output.WriteByte('\n')

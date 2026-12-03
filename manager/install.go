@@ -177,9 +177,65 @@ func InstallTunnel(configPath string) error {
 		return err
 	}
 
+	ensureTunnelRecovery(service, serviceName)
+
 	err = service.Start()
 	go trackTunnelService(name, service) // Pass off reference to handle.
 	return err
+}
+
+// tunnelRecoveryActions is what the service manager does when a tunnel service
+// dies on its own.
+//
+// A dead tunnel service leaves the tunnel down until somebody clicks connect,
+// and the ways to die are not all under our control: a panic in a driver call,
+// a network stack that goes away underneath a syscall, the safety valve that
+// kills a shutdown deadlock. None of those can be recovered from inside a
+// process that no longer exists, so let the service manager do it.
+//
+// Five minutes for the tail is deliberate. A machine that is simply offline
+// fails at startup, because endpoints cannot be resolved, and restarting it
+// every few seconds would be a DNS lookup loop; one attempt every five minutes
+// retries exactly as often as a user would and still comes back on its own when
+// the network returns. An exit code of zero is a normal deactivation and does
+// not trigger any of this, so "deactivate" still means what it says.
+var tunnelRecoveryActions = []mgr.RecoveryAction{
+	{Type: mgr.ServiceRestart, Delay: 5 * time.Second},
+	{Type: mgr.ServiceRestart, Delay: 30 * time.Second},
+	{Type: mgr.ServiceRestart, Delay: 5 * time.Minute},
+}
+
+const tunnelRecoveryResetPeriod = 3600
+
+// ensureTunnelRecovery applies that policy, and is idempotent so that it can
+// also be applied to services that were installed by an older build: it is
+// called for every tunnel the manager picks up, not only at install time.
+func ensureTunnelRecovery(service *mgr.Service, serviceName string) {
+	current, err := service.RecoveryActions()
+	if err == nil && sameRecoveryActions(current, tunnelRecoveryActions) {
+		if flag, err := service.RecoveryActionsOnNonCrashFailures(); err == nil && flag {
+			return
+		}
+	}
+	if err := service.SetRecoveryActions(tunnelRecoveryActions, tunnelRecoveryResetPeriod); err != nil {
+		log.Printf("Unable to set the recovery actions of %s: %v", serviceName, err)
+		return
+	}
+	if err := service.SetRecoveryActionsOnNonCrashFailures(true); err != nil {
+		log.Printf("Unable to treat non-crash failures of %s as failures: %v", serviceName, err)
+	}
+}
+
+func sameRecoveryActions(a, b []mgr.RecoveryAction) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i].Type != b[i].Type || a[i].Delay != b[i].Delay {
+			return false
+		}
+	}
+	return true
 }
 
 func UninstallTunnel(name string) error {

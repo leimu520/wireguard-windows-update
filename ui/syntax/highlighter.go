@@ -409,6 +409,8 @@ const (
 	fieldReconnectTimeout
 	fieldReconnectThreshold
 	fieldReconnectWebhook
+	fieldReconnectNetCheck
+	fieldReconnectNetCheckTargets
 	fieldPreUp
 	fieldPostUp
 	fieldPreDown
@@ -460,6 +462,10 @@ func (s stringSpan) field() field {
 		return fieldReconnectThreshold
 	case s.isCaselessSame("ReconnectWebhook"):
 		return fieldReconnectWebhook
+	case s.isCaselessSame("ReconnectNetCheck"):
+		return fieldReconnectNetCheck
+	case s.isCaselessSame("ReconnectNetCheckTargets"):
+		return fieldReconnectNetCheckTargets
 	case s.isCaselessSame("PublicKey"):
 		return fieldPublicKey
 	case s.isCaselessSame("PresharedKey"):
@@ -600,6 +606,12 @@ func (hsa *highlightSpanArray) highlightValue(parent, s stringSpan, section fiel
 		hsa.append(parent.s, stringSpan{s.at(probeColon + 1), s.len - probeColon - 1}, highlightPort)
 	case fieldReconnectWebhook:
 		hsa.append(parent.s, s, validateHighlight(s.isValidURL(), highlightCmd))
+	case fieldReconnectNetCheck:
+		hsa.append(parent.s, s, validateHighlight(s.isCaselessSame("all") || s.isCaselessSame("any") || s.isCaselessSame("off"), highlightTable))
+	case fieldReconnectNetCheckTargets:
+		// A comma-separated address list: colour it like a command string and
+		// let the parser have the final say on whether it is usable.
+		hsa.append(parent.s, s, highlightCmd)
 	case fieldPreUp, fieldPostUp, fieldPreDown, fieldPostDown:
 		hsa.append(parent.s, s, validateHighlight(s.isValidPrePostUpDown(), highlightCmd))
 	case fieldListenPort:

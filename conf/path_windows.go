@@ -136,3 +136,17 @@ func LogFile(createRoot bool) (string, error) {
 	}
 	return filepath.Join(root, "log.bin"), nil
 }
+
+// DiagnosticsFile is the per-tunnel decision journal. It exists because the
+// ring log is neither large enough nor readable enough to answer the question
+// people actually ask afterwards — "what did the watchdog do during that
+// outage" — from a machine that is not this one: the ring holds 2048 lines
+// shared by the manager and every tunnel, and the Data directory is created
+// with a protected DACL that leaves an ordinary user without read access.
+func DiagnosticsFile(tunnelName string, createRoot bool) (string, error) {
+	root, err := RootDirectory(createRoot)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(root, "diagnostics-"+tunnelName+".log"), nil
+}

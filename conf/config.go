@@ -84,6 +84,20 @@ type Interface struct {
 	// whenever the watchdog declares the tunnel down, recovers it, or fails to.
 	ReconnectWebhook string
 
+	// ReconnectNetCheck decides how the machine's own network is judged before
+	// the watchdog is allowed to work on the tunnel: "all" (the default) means
+	// the network counts as gone only when every check fails, "any" means one
+	// failing check is enough. The checks are independent — the routing table,
+	// a TCP connection to a literal public address, and a plain-DNS query to a
+	// literal public resolver — so "all" is what keeps one blocked probe
+	// address from switching self-healing off.
+	ReconnectNetCheck string
+
+	// ReconnectNetCheckTargets overrides the addresses the TCP check tries, as
+	// a comma-separated list of host:port or bare addresses. Empty means the
+	// built-in set.
+	ReconnectNetCheckTargets string
+
 	Comments SectionComments
 }
 

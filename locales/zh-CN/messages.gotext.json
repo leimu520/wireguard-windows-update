@@ -4,26 +4,22 @@
         {
             "id": "Error",
             "message": "Error",
-            "translation": "错误",
-            "translatorComment": "Copied from source."
+            "translation": "错误"
         },
         {
             "id": "Error:",
             "message": "Error:",
-            "translation": "错误:",
-            "translatorComment": "Copied from source."
+            "translation": "错误:"
         },
         {
             "id": "(no argument): elevate and install manager service",
             "message": "(no argument): elevate and install manager service",
-            "translation": "(无参数): 提升并安装管理服务",
-            "translatorComment": "Copied from source."
+            "translation": "(无参数): 提升并安装管理服务"
         },
         {
             "id": "Usage: {Args0} [\n{String}]",
             "message": "Usage: {Args0} [\n{String}]",
             "translation": "用法: {Args0} [\n{String}]",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Args0",
@@ -46,14 +42,12 @@
         {
             "id": "Command Line Options",
             "message": "Command Line Options",
-            "translation": "命令行选项",
-            "translatorComment": "Copied from source."
+            "translation": "命令行选项"
         },
         {
             "id": "Unable to determine whether the process is running under WOW64: {Err}",
             "message": "Unable to determine whether the process is running under WOW64: {Err}",
             "translation": "无法确定该进程是否在WOW64下运行: {Err}",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Err",
@@ -68,14 +62,12 @@
         {
             "id": "You must use the native version of WireGuard on this computer.",
             "message": "You must use the native version of WireGuard on this computer.",
-            "translation": "您必须在此计算机上使用原生版本的 WireGuard。",
-            "translatorComment": "Copied from source."
+            "translation": "您必须在此计算机上使用原生版本的 WireGuard。"
         },
         {
             "id": "Unable to open current process token: {Err}",
             "message": "Unable to open current process token: {Err}",
             "translation": "无法打开当前进程令牌: {Err}",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Err",
@@ -91,7 +83,6 @@
             "id": "WireGuard may only be used by users who are a member of the Builtin {AdminGroupName} group.",
             "message": "WireGuard may only be used by users who are a member of the Builtin {AdminGroupName} group.",
             "translation": "WireGuard 可能只能被内建的 {AdminGroupName} 小组中的成员使用。",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "AdminGroupName",
@@ -107,7 +98,6 @@
             "id": "WireGuard is running, but the UI is only accessible from desktops of the Builtin {AdminGroupName} group.",
             "message": "WireGuard is running, but the UI is only accessible from desktops of the Builtin {AdminGroupName} group.",
             "translation": "WireGuard 正在运行，但用户界面只能从内建的 {AdminGroupName} 小组的桌面访问。",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "AdminGroupName",
@@ -122,20 +112,17 @@
         {
             "id": "WireGuard system tray icon did not appear after 30 seconds.",
             "message": "WireGuard system tray icon did not appear after 30 seconds.",
-            "translation": "WireGuard 系统托盘图标在30秒后没有出现。",
-            "translatorComment": "Copied from source."
+            "translation": "WireGuard 系统托盘图标在30秒后没有出现。"
         },
         {
             "id": "Now",
             "message": "Now",
-            "translation": "刚刚",
-            "translatorComment": "Copied from source."
+            "translation": "刚刚"
         },
         {
             "id": "System clock wound backward!",
             "message": "System clock wound backward!",
-            "translation": "系统时间倒退了！",
-            "translatorComment": "Copied from source."
+            "translation": "系统时间倒退了！"
         },
         {
             "id": "{Years} year(s)",
@@ -266,7 +253,6 @@
             "id": "{Timestamp} ago",
             "message": "{Timestamp} ago",
             "translation": "{Timestamp} 前",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Timestamp",
@@ -282,7 +268,6 @@
             "id": "{Bytes} B",
             "message": "{Bytes} B",
             "translation": "{Bytes} B",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Bytes",
@@ -298,7 +283,6 @@
             "id": "{Float64b__1024} KiB",
             "message": "{Float64b__1024} KiB",
             "translation": "{Float64b__1024} KiB",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Float64b__1024",
@@ -314,7 +298,6 @@
             "id": "{Float64b__1024__1024} MiB",
             "message": "{Float64b__1024__1024} MiB",
             "translation": "{Float64b__1024__1024} MiB",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Float64b__1024__1024",
@@ -330,7 +313,6 @@
             "id": "{Float64b__1024__1024__1024} GiB",
             "message": "{Float64b__1024__1024__1024} GiB",
             "translation": "{Float64b__1024__1024__1024} GiB",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Float64b__1024__1024__1024",
@@ -346,7 +328,6 @@
             "id": "{Float64b__1024__1024__1024__1024} TiB",
             "message": "{Float64b__1024__1024__1024__1024} TiB",
             "translation": "{Float64b__1024__1024__1024__1024} TiB",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Float64b__1024__1024__1024__1024",
@@ -362,7 +343,6 @@
             "id": "{Why}: {Offender}",
             "message": "{Why}: {Offender}",
             "translation": "{Why}：{Offender}",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Why",
@@ -385,44 +365,37 @@
         {
             "id": "Invalid IP address:",
             "message": "Invalid IP address:",
-            "translation": "无效的 IP 地址:",
-            "translatorComment": "Copied from source."
+            "translation": "无效的 IP 地址:"
         },
         {
             "id": "Missing port from endpoint",
             "message": "Missing port from endpoint",
-            "translation": "对端 (endpoint) 中缺少端口",
-            "translatorComment": "Copied from source."
+            "translation": "对端 (endpoint) 中缺少端口"
         },
         {
             "id": "Invalid endpoint host",
             "message": "Invalid endpoint host",
-            "translation": "对端主机名 (endpoint host) 无效",
-            "translatorComment": "Copied from source."
+            "translation": "对端主机名 (endpoint host) 无效"
         },
         {
             "id": "Brackets must contain an IPv6 address",
             "message": "Brackets must contain an IPv6 address",
-            "translation": "方括号中应包含一个 IPv6 地址",
-            "translatorComment": "Copied from source."
+            "translation": "方括号中应包含一个 IPv6 地址"
         },
         {
             "id": "Invalid MTU",
             "message": "Invalid MTU",
-            "translation": "MTU 无效",
-            "translatorComment": "Copied from source."
+            "translation": "MTU 无效"
         },
         {
             "id": "Invalid port",
             "message": "Invalid port",
-            "translation": "端口无效",
-            "translatorComment": "Copied from source."
+            "translation": "端口无效"
         },
         {
             "id": "Invalid persistent keepalive",
             "message": "Invalid persistent keepalive",
-            "translation": "连接保活间隔无效",
-            "translatorComment": "Copied from source."
+            "translation": "连接保活间隔无效"
         },
         {
             "id": "Invalid on/off value",
@@ -438,6 +411,31 @@
             "id": "Probe method must be http or tcp",
             "message": "Probe method must be http or tcp",
             "translation": "探测方式只能是 http 或 tcp"
+        },
+        {
+            "id": "Network check mode must be all, any or off",
+            "message": "Network check mode must be all, any or off",
+            "translation": "网络检测方式只能是 all、any 或 off"
+        },
+        {
+            "id": "Too many network check targets, at most {MaxNetCheckTargets} are allowed",
+            "message": "Too many network check targets, at most {MaxNetCheckTargets} are allowed",
+            "translation": "网络检测目标太多，最多允许 {MaxNetCheckTargets} 个",
+            "placeholders": [
+                {
+                    "id": "MaxNetCheckTargets",
+                    "string": "%[1]d",
+                    "type": "int",
+                    "underlyingType": "int",
+                    "argNum": 1,
+                    "expr": "maxNetCheckTargets"
+                }
+            ]
+        },
+        {
+            "id": "Network check targets must be literal addresses such as 223.5.5.5:443, because the check has to work while name resolution does not",
+            "message": "Network check targets must be literal addresses such as 223.5.5.5:443, because the check has to work while name resolution does not",
+            "translation": "网络检测目标必须是字面地址（例如 223.5.5.5:443），因为这项检测要在域名解析不可用时仍然有效"
         },
         {
             "id": "Invalid {What}",
@@ -498,7 +496,6 @@
             "id": "Invalid key: {Err}",
             "message": "Invalid key: {Err}",
             "translation": "无效的密钥：{Err}",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Err",
@@ -513,38 +510,32 @@
         {
             "id": "Keys must decode to exactly 32 bytes",
             "message": "Keys must decode to exactly 32 bytes",
-            "translation": "解码后的密钥长度必须为32字节",
-            "translatorComment": "Copied from source."
+            "translation": "解码后的密钥长度必须为32字节"
         },
         {
             "id": "Two commas in a row",
             "message": "Two commas in a row",
-            "translation": "存在多余的逗号",
-            "translatorComment": "Copied from source."
+            "translation": "存在多余的逗号"
         },
         {
             "id": "Tunnel name is not valid",
             "message": "Tunnel name is not valid",
-            "translation": "隧道名称无效",
-            "translatorComment": "Copied from source."
+            "translation": "隧道名称无效"
         },
         {
             "id": "Line must occur in a section",
             "message": "Line must occur in a section",
-            "translation": "行必须出现在段落中",
-            "translatorComment": "Copied from source."
+            "translation": "行必须出现在段落中"
         },
         {
             "id": "Config key is missing an equals separator",
             "message": "Config key is missing an equals separator",
-            "translation": "配置项必须要有一个等于号",
-            "translatorComment": "Copied from source."
+            "translation": "配置项必须要有一个等于号"
         },
         {
             "id": "Key must have a value",
             "message": "Key must have a value",
-            "translation": "必须有一个值",
-            "translatorComment": "Copied from source."
+            "translation": "必须有一个值"
         },
         {
             "id": "probe interval",
@@ -564,64 +555,54 @@
         {
             "id": "Invalid key for [Interface] section",
             "message": "Invalid key for [Interface] section",
-            "translation": "[Interface] 段落中的该键无效",
-            "translatorComment": "Copied from source."
+            "translation": "[Interface] 段落中的该键无效"
         },
         {
             "id": "Invalid key for [Peer] section",
             "message": "Invalid key for [Peer] section",
-            "translation": "[Peer] 段落中的该键无效",
-            "translatorComment": "Copied from source."
+            "translation": "[Peer] 段落中的该键无效"
         },
         {
             "id": "An interface must have a private key",
             "message": "An interface must have a private key",
-            "translation": "接口必须有一个私钥",
-            "translatorComment": "Copied from source."
+            "translation": "接口必须有一个私钥"
         },
         {
             "id": "[none specified]",
             "message": "[none specified]",
-            "translation": "[未指定]",
-            "translatorComment": "Copied from source."
+            "translation": "[未指定]"
         },
         {
             "id": "All peers must have public keys",
             "message": "All peers must have public keys",
-            "translation": "每个节点都必须指定公钥",
-            "translatorComment": "Copied from source."
+            "translation": "每个节点都必须指定公钥"
         },
         {
             "id": "[EnumerationSeparator]",
             "message": "[EnumerationSeparator]",
             "translation": "、",
-            "comment": "Text to insert between items when listing - most western languages will translate ‘[EnumerationSeparator]’ into ‘, ’ to produce lists like ‘apple, orange, strawberry’. Eastern languages might translate into ‘、’ to produce lists like ‘リンゴ、オレンジ、イチゴ’.",
-            "translatorComment": "Copied from source."
+            "comment": "Text to insert between items when listing - most western languages will translate ‘[EnumerationSeparator]’ into ‘, ’ to produce lists like ‘apple, orange, strawberry’. Eastern languages might translate into ‘、’ to produce lists like ‘リンゴ、オレンジ、イチゴ’."
         },
         {
             "id": "[UnitSeparator]",
             "message": "[UnitSeparator]",
             "translation": " ",
-            "comment": "Text to insert when combining units of a measure - most languages will translate ‘[UnitSeparator]’ into ‘ ’ (space) to produce lists like ‘2 minuti 30 sekund’, or empty string ‘’ to produce ‘2分30秒’.",
-            "translatorComment": "Copied from source."
+            "comment": "Text to insert when combining units of a measure - most languages will translate ‘[UnitSeparator]’ into ‘ ’ (space) to produce lists like ‘2 minuti 30 sekund’, or empty string ‘’ to produce ‘2分30秒’."
         },
         {
             "id": "About WireGuard",
             "message": "About WireGuard",
-            "translation": "关于 WireGuard",
-            "translatorComment": "Copied from source."
+            "translation": "关于 WireGuard"
         },
         {
             "id": "WireGuard logo image",
             "message": "WireGuard logo image",
-            "translation": "WireGuard logo 图片",
-            "translatorComment": "Copied from source."
+            "translation": "WireGuard logo 图片"
         },
         {
             "id": "App version: {Number}\nDriver version: {Version}\nGo version: {Version_go}\nOperating system: {OsName}\nArchitecture: {Arch}",
             "message": "App version: {Number}\nDriver version: {Version}\nGo version: {Version_go}\nOperating system: {OsName}\nArchitecture: {Arch}",
             "translation": "应用版本: {Number}\n驱动版本: {Version}\nGo 语言版本: {Version_go}\n操作系统: {OsName}\n架构: {Arch}",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Number",
@@ -668,158 +649,132 @@
         {
             "id": "Close",
             "message": "Close",
-            "translation": "关闭",
-            "translatorComment": "Copied from source."
+            "translation": "关闭"
         },
         {
             "id": "♥ \u0026Donate!",
             "message": "♥ \u0026Donate!",
-            "translation": "♥ 捐助! (\u0026D)",
-            "translatorComment": "Copied from source."
+            "translation": "♥ 捐助! (\u0026D)"
         },
         {
             "id": "Status:",
             "message": "Status:",
-            "translation": "状态:",
-            "translatorComment": "Copied from source."
+            "translation": "状态:"
         },
         {
             "id": "\u0026Deactivate",
             "message": "\u0026Deactivate",
-            "translation": "断开 (\u0026D)",
-            "translatorComment": "Copied from source."
+            "translation": "断开 (\u0026D)"
         },
         {
             "id": "\u0026Activate",
             "message": "\u0026Activate",
-            "translation": "连接 (\u0026A)",
-            "translatorComment": "Copied from source."
+            "translation": "连接 (\u0026A)"
         },
         {
             "id": "Public key:",
             "message": "Public key:",
-            "translation": "公钥:",
-            "translatorComment": "Copied from source."
+            "translation": "公钥:"
         },
         {
             "id": "Listen port:",
             "message": "Listen port:",
-            "translation": "监听端口:",
-            "translatorComment": "Copied from source."
+            "translation": "监听端口:"
         },
         {
             "id": "MTU:",
             "message": "MTU:",
-            "translation": "MTU:",
-            "translatorComment": "Copied from source."
+            "translation": "MTU:"
         },
         {
             "id": "Addresses:",
             "message": "Addresses:",
-            "translation": "地址:",
-            "translatorComment": "Copied from source."
+            "translation": "地址:"
         },
         {
             "id": "DNS servers:",
             "message": "DNS servers:",
-            "translation": "DNS 服务器:",
-            "translatorComment": "Copied from source."
+            "translation": "DNS 服务器:"
         },
         {
             "id": "Scripts:",
             "message": "Scripts:",
-            "translation": "脚本:",
-            "translatorComment": "Copied from source."
+            "translation": "脚本:"
         },
         {
             "id": "Table:",
             "message": "Table:",
-            "translation": "路由表:",
-            "translatorComment": "Copied from source."
+            "translation": "路由表:"
         },
         {
             "id": "Preshared key:",
             "message": "Preshared key:",
-            "translation": "预共享密钥:",
-            "translatorComment": "Copied from source."
+            "translation": "预共享密钥:"
         },
         {
             "id": "Allowed IPs:",
             "message": "Allowed IPs:",
-            "translation": "允许的 IP:",
-            "translatorComment": "Copied from source."
+            "translation": "允许的 IP:"
         },
         {
             "id": "Endpoint:",
             "message": "Endpoint:",
-            "translation": "对端:",
-            "translatorComment": "Copied from source."
+            "translation": "对端:"
         },
         {
             "id": "Persistent keepalive:",
             "message": "Persistent keepalive:",
-            "translation": "连接保活间隔:",
-            "translatorComment": "Copied from source."
+            "translation": "连接保活间隔:"
         },
         {
             "id": "Latest handshake:",
             "message": "Latest handshake:",
-            "translation": "上次握手时间:",
-            "translatorComment": "Copied from source."
+            "translation": "上次握手时间:"
         },
         {
             "id": "Transfer:",
             "message": "Transfer:",
-            "translation": "流量:",
-            "translatorComment": "Copied from source."
+            "translation": "流量:"
         },
         {
             "id": "pre-up",
             "message": "pre-up",
-            "translation": "连接前",
-            "translatorComment": "Copied from source."
+            "translation": "连接前"
         },
         {
             "id": "post-up",
             "message": "post-up",
-            "translation": "连接后",
-            "translatorComment": "Copied from source."
+            "translation": "连接后"
         },
         {
             "id": "pre-down",
             "message": "pre-down",
-            "translation": "断开前",
-            "translatorComment": "Copied from source."
+            "translation": "断开前"
         },
         {
             "id": "post-down",
             "message": "post-down",
-            "translation": "断开后",
-            "translatorComment": "Copied from source."
+            "translation": "断开后"
         },
         {
             "id": "disabled, per policy",
             "message": "disabled, per policy",
-            "translation": "已根据策略禁用",
-            "translatorComment": "Copied from source."
+            "translation": "已根据策略禁用"
         },
         {
             "id": "off",
             "message": "off",
-            "translation": "关闭",
-            "translatorComment": "Copied from source."
+            "translation": "关闭"
         },
         {
             "id": "enabled",
             "message": "enabled",
-            "translation": "已启用",
-            "translatorComment": "Copied from source."
+            "translation": "已启用"
         },
         {
             "id": "{String} received, {String_1} sent",
             "message": "{String} received, {String_1} sent",
             "translation": "接收 {String}, 发送 {String_1}",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "String",
@@ -842,26 +797,22 @@
         {
             "id": "Failed to determine tunnel state",
             "message": "Failed to determine tunnel state",
-            "translation": "无法确认隧道状态",
-            "translatorComment": "Copied from source."
+            "translation": "无法确认隧道状态"
         },
         {
             "id": "Failed to activate tunnel",
             "message": "Failed to activate tunnel",
-            "translation": "无法连接隧道",
-            "translatorComment": "Copied from source."
+            "translation": "无法连接隧道"
         },
         {
             "id": "Failed to deactivate tunnel",
             "message": "Failed to deactivate tunnel",
-            "translation": "无法断开隧道连接",
-            "translatorComment": "Copied from source."
+            "translation": "无法断开隧道连接"
         },
         {
             "id": "Interface: {Name}",
             "message": "Interface: {Name}",
             "translation": "接口: {Name}",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Name",
@@ -876,86 +827,142 @@
         {
             "id": "Peer",
             "message": "Peer",
-            "translation": "节点",
-            "translatorComment": "Copied from source."
+            "translation": "节点"
+        },
+        {
+            "id": "Feature log – {TunnelName}",
+            "message": "Feature log – {TunnelName}",
+            "translation": "功能日志 - {TunnelName}",
+            "placeholders": [
+                {
+                    "id": "TunnelName",
+                    "string": "%[1]s",
+                    "type": "string",
+                    "underlyingType": "string",
+                    "argNum": 1,
+                    "expr": "tunnelName"
+                }
+            ]
+        },
+        {
+            "id": "Reading {Path}…",
+            "message": "Reading {Path}…",
+            "translation": "正在读取 {Path}…",
+            "placeholders": [
+                {
+                    "id": "Path",
+                    "string": "%[1]s",
+                    "type": "string",
+                    "underlyingType": "string",
+                    "argNum": 1,
+                    "expr": "dlg.path"
+                }
+            ]
+        },
+        {
+            "id": "Show \u0026in folder",
+            "message": "Show \u0026in folder",
+            "translation": "在文件夹中显示(\u0026I)"
+        },
+        {
+            "id": "\u0026Refresh",
+            "message": "\u0026Refresh",
+            "translation": "刷新(\u0026R)"
+        },
+        {
+            "id": "\u0026Copy all",
+            "message": "\u0026Copy all",
+            "translation": "复制全部(\u0026C)"
+        },
+        {
+            "id": "There is no log file yet. The tunnel service creates it when the tunnel starts.",
+            "message": "There is no log file yet. The tunnel service creates it when the tunnel starts.",
+            "translation": "还没有日志文件。隧道服务会在隧道启动时创建它。"
+        },
+        {
+            "id": "Unable to read the log file: {Err}",
+            "message": "Unable to read the log file: {Err}",
+            "translation": "读取日志文件失败：{Err}",
+            "placeholders": [
+                {
+                    "id": "Err",
+                    "string": "%[1]v",
+                    "type": "error",
+                    "underlyingType": "interface{Error() string}",
+                    "argNum": 1,
+                    "expr": "err"
+                }
+            ]
+        },
+        {
+            "id": "Feature log",
+            "message": "Feature log",
+            "translation": "功能日志"
         },
         {
             "id": "Create new tunnel",
             "message": "Create new tunnel",
-            "translation": "创建新隧道",
-            "translatorComment": "Copied from source."
+            "translation": "创建新隧道"
         },
         {
             "id": "Edit tunnel",
             "message": "Edit tunnel",
-            "translation": "编辑隧道",
-            "translatorComment": "Copied from source."
+            "translation": "编辑隧道"
         },
         {
             "id": "\u0026Name:",
             "message": "\u0026Name:",
-            "translation": "名称 (\u0026N):",
-            "translatorComment": "Copied from source."
+            "translation": "名称 (\u0026N):"
         },
         {
             "id": "\u0026Public key:",
             "message": "\u0026Public key:",
-            "translation": "公钥 (\u0026P):",
-            "translatorComment": "Copied from source."
+            "translation": "公钥 (\u0026P):"
         },
         {
             "id": "(unknown)",
             "message": "(unknown)",
-            "translation": "(未知)",
-            "translatorComment": "Copied from source."
+            "translation": "(未知)"
         },
         {
             "id": "\u0026Block untunneled traffic (kill-switch)",
             "message": "\u0026Block untunneled traffic (kill-switch)",
-            "translation": "拦截未经隧道的流量 (kill-switch) (\u0026B)",
-            "translatorComment": "Copied from source."
+            "translation": "拦截未经隧道的流量 (kill-switch) (\u0026B)"
         },
         {
             "id": "When a configuration has exactly one peer, and that peer has an allowed IPs containing at least one of 0.0.0.0/0 or ::/0, and the interface does not have table off, then the tunnel service engages a firewall ruleset to block all traffic that is neither to nor from the tunnel interface or is to the wrong DNS server, with special exceptions for DHCP and NDP.",
             "message": "When a configuration has exactly one peer, and that peer has an allowed IPs containing at least one of 0.0.0.0/0 or ::/0, and the interface does not have table off, then the tunnel service engages a firewall ruleset to block all traffic that is neither to nor from the tunnel interface or is to the wrong DNS server, with special exceptions for DHCP and NDP.",
-            "translation": "只有一个节点，该节点允许的 IP 中包含 0.0.0.0/0 或 ::/0，且接口未设置 table off 时，使用防火墙规则拦截所有未通过隧道或发往错误 DNS 服务器的流量。DHCP 和 NDP 流量不受影响。",
-            "translatorComment": "Copied from source."
+            "translation": "只有一个节点，该节点允许的 IP 中包含 0.0.0.0/0 或 ::/0，且接口未设置 table off 时，使用防火墙规则拦截所有未通过隧道或发往错误 DNS 服务器的流量。DHCP 和 NDP 流量不受影响。"
         },
         {
             "id": "\u0026Save",
             "message": "\u0026Save",
-            "translation": "保存 (\u0026S)",
-            "translatorComment": "Copied from source."
+            "translation": "保存 (\u0026S)"
         },
         {
             "id": "Cancel",
             "message": "Cancel",
-            "translation": "取消",
-            "translatorComment": "Copied from source."
+            "translation": "取消"
         },
         {
             "id": "\u0026Configuration:",
             "message": "\u0026Configuration:",
-            "translation": "配置 (\u0026C):",
-            "translatorComment": "Copied from source."
+            "translation": "配置 (\u0026C):"
         },
         {
             "id": "Invalid name",
             "message": "Invalid name",
-            "translation": "名称无效",
-            "translatorComment": "Copied from source."
+            "translation": "名称无效"
         },
         {
             "id": "A name is required.",
             "message": "A name is required.",
-            "translation": "必须输入名称。",
-            "translatorComment": "Copied from source."
+            "translation": "必须输入名称。"
         },
         {
             "id": "Tunnel name ‘{NewName}’ is invalid.",
             "message": "Tunnel name ‘{NewName}’ is invalid.",
             "translation": "隧道名「{NewName}」无效。",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "NewName",
@@ -970,20 +977,17 @@
         {
             "id": "Unable to list existing tunnels",
             "message": "Unable to list existing tunnels",
-            "translation": "无法列出现有隧道",
-            "translatorComment": "Copied from source."
+            "translation": "无法列出现有隧道"
         },
         {
             "id": "Tunnel already exists",
             "message": "Tunnel already exists",
-            "translation": "隧道已存在",
-            "translatorComment": "Copied from source."
+            "translation": "隧道已存在"
         },
         {
             "id": "Another tunnel already exists with the name ‘{NewName}’.",
             "message": "Another tunnel already exists with the name ‘{NewName}’.",
             "translation": "隧道名「{NewName}」已存在。",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "NewName",
@@ -998,20 +1002,17 @@
         {
             "id": "Unable to create new configuration",
             "message": "Unable to create new configuration",
-            "translation": "无法创建新的配置",
-            "translatorComment": "Copied from source."
+            "translation": "无法创建新的配置"
         },
         {
             "id": "Writing file failed",
             "message": "Writing file failed",
-            "translation": "写入文件失败",
-            "translatorComment": "Copied from source."
+            "translation": "写入文件失败"
         },
         {
             "id": "File ‘{FilePath}’ already exists.\n\nDo you want to overwrite it?",
             "message": "File ‘{FilePath}’ already exists.\n\nDo you want to overwrite it?",
             "translation": "文件「{FilePath}」已存在。\n\n您确定要覆盖它吗？",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "FilePath",
@@ -1026,98 +1027,82 @@
         {
             "id": "Active",
             "message": "Active",
-            "translation": "已连接",
-            "translatorComment": "Copied from source."
+            "translation": "已连接"
         },
         {
             "id": "Activating",
             "message": "Activating",
-            "translation": "正在连接",
-            "translatorComment": "Copied from source."
+            "translation": "正在连接"
         },
         {
             "id": "Inactive",
             "message": "Inactive",
-            "translation": "已断开",
-            "translatorComment": "Copied from source."
+            "translation": "已断开"
         },
         {
             "id": "Deactivating",
             "message": "Deactivating",
-            "translation": "正在断开",
-            "translatorComment": "Copied from source."
+            "translation": "正在断开"
         },
         {
             "id": "Unknown state",
             "message": "Unknown state",
-            "translation": "未知",
-            "translatorComment": "Copied from source."
+            "translation": "未知"
         },
         {
             "id": "Log",
             "message": "Log",
-            "translation": "日志",
-            "translatorComment": "Copied from source."
+            "translation": "日志"
         },
         {
             "id": "\u0026Copy",
             "message": "\u0026Copy",
-            "translation": "复制 (\u0026C)",
-            "translatorComment": "Copied from source."
+            "translation": "复制 (\u0026C)"
         },
         {
             "id": "Select \u0026all",
             "message": "Select \u0026all",
-            "translation": "全选 (\u0026A)",
-            "translatorComment": "Copied from source."
+            "translation": "全选 (\u0026A)"
         },
         {
             "id": "\u0026Save to file…",
             "message": "\u0026Save to file…",
-            "translation": "导出… (\u0026S)",
-            "translatorComment": "Copied from source."
+            "translation": "导出… (\u0026S)"
         },
         {
             "id": "Time",
             "message": "Time",
-            "translation": "时间",
-            "translatorComment": "Copied from source."
+            "translation": "时间"
         },
         {
             "id": "Log message",
             "message": "Log message",
-            "translation": "日志消息",
-            "translatorComment": "Copied from source."
+            "translation": "日志消息"
         },
         {
             "id": "Text Files (*.txt)|*.txt|All Files (*.*)|*.*",
             "message": "Text Files (*.txt)|*.txt|All Files (*.*)|*.*",
-            "translation": "文本文件 (*.txt)|*.txt|所有文件 (*.*)|*.*",
-            "translatorComment": "Copied from source."
+            "translation": "文本文件 (*.txt)|*.txt|所有文件 (*.*)|*.*"
         },
         {
             "id": "Export log to file",
             "message": "Export log to file",
-            "translation": "导出日志",
-            "translatorComment": "Copied from source."
+            "translation": "导出日志"
         },
         {
             "id": "\u0026About WireGuard…",
             "message": "\u0026About WireGuard…",
-            "translation": "关于 WireGuard… (\u0026A)",
-            "translatorComment": "Copied from source."
+            "translation": "关于 WireGuard… (\u0026A)"
         },
         {
             "id": "Tunnel Error",
             "message": "Tunnel Error",
-            "translation": "隧道错误",
-            "translatorComment": "Copied from source."
+            "translation": "隧道错误"
         },
         {
             "id": "{ErrMsg}\n\nPlease consult the log for more information.",
             "message": "{ErrMsg}\n\nPlease consult the log for more information.",
             "translation": "{ErrMsg}\n\n更多信息请查看日志。",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "ErrMsg",
@@ -1133,7 +1118,6 @@
             "id": "{Title} (out of date)",
             "message": "{Title} (out of date)",
             "translation": "{Title} (已过时)",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Title",
@@ -1148,14 +1132,12 @@
         {
             "id": "WireGuard Detection Error",
             "message": "WireGuard Detection Error",
-            "translation": "WireGuard 检测错误",
-            "translatorComment": "Copied from source."
+            "translation": "WireGuard 检测错误"
         },
         {
             "id": "Unable to wait for WireGuard window to appear: {Err}",
             "message": "Unable to wait for WireGuard window to appear: {Err}",
             "translation": "无法等待 WireGuard 窗口出现: {Err}",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Err",
@@ -1248,6 +1230,21 @@
             "translation": "连续失败:"
         },
         {
+            "id": "Network check:",
+            "message": "Network check:",
+            "translation": "网络检测："
+        },
+        {
+            "id": "Network:",
+            "message": "Network:",
+            "translation": "网络："
+        },
+        {
+            "id": "Network detail:",
+            "message": "Network detail:",
+            "translation": "网络详情："
+        },
+        {
             "id": "Assessment:",
             "message": "Assessment:",
             "translation": "判定:"
@@ -1256,6 +1253,16 @@
             "id": "Shows what the tunnel check is seeing. The actual checking and reconnecting is done by the tunnel service.",
             "message": "Shows what the tunnel check is seeing. The actual checking and reconnecting is done by the tunnel service.",
             "translation": "显示隧道检测的结果。实际的检测与重连由隧道服务执行。"
+        },
+        {
+            "id": "\u0026View log",
+            "message": "\u0026View log",
+            "translation": "查看日志(\u0026L)"
+        },
+        {
+            "id": "Shows this feature's own log for this tunnel: what the watchdog decided and why, with the state of the machine's network at each decision. It is written beside the shared log but kept separate from it, so a long outage can still be explained afterwards.",
+            "message": "Shows this feature's own log for this tunnel: what the watchdog decided and why, with the state of the machine's network at each decision. It is written beside the shared log but kept separate from it, so a long outage can still be explained afterwards.",
+            "translation": "查看这条隧道的功能专属日志：看门狗每次判断了什么、依据是什么，以及当时本机网络的状态。它与共享日志放在同一目录但单独存放，所以长时间断网之后仍然能回溯。"
         },
         {
             "id": "\u0026Probe now",
@@ -1278,6 +1285,21 @@
             "translation": "未配置"
         },
         {
+            "id": "off, every attempt is made",
+            "message": "off, every attempt is made",
+            "translation": "已关闭，每次失败都会尝试恢复"
+        },
+        {
+            "id": "on, any failing check means the network is down",
+            "message": "on, any failing check means the network is down",
+            "translation": "开启，任一检测失败即判定网络中断"
+        },
+        {
+            "id": "on, all checks have to fail",
+            "message": "on, all checks have to fail",
+            "translation": "开启，所有检测都失败才判定网络中断"
+        },
+        {
             "id": "no probe target is configured",
             "message": "no probe target is configured",
             "translation": "未配置探测地址"
@@ -1286,6 +1308,26 @@
             "id": "no probe configured",
             "message": "no probe configured",
             "translation": "未配置探测"
+        },
+        {
+            "id": "not checked, disabled in the settings",
+            "message": "not checked, disabled in the settings",
+            "translation": "未检测（已在设置里关闭）"
+        },
+        {
+            "id": "(not measured)",
+            "message": "(not measured)",
+            "translation": "（尚未测量）"
+        },
+        {
+            "id": "the machine has a working network",
+            "message": "the machine has a working network",
+            "translation": "本机网络正常"
+        },
+        {
+            "id": "the machine has no usable network",
+            "message": "the machine has no usable network",
+            "translation": "本机没有可用网络"
         },
         {
             "id": "(unavailable: {RuntimeErr})",
@@ -1371,9 +1413,14 @@
             "translation": "隧道正在正常传输"
         },
         {
-            "id": "no answer yet ({Streak} of {Threshold} failures)",
-            "message": "no answer yet ({Streak} of {Threshold} failures)",
-            "translation": "尚未响应（{Streak}/{Threshold} 次失败）",
+            "id": "the tunnel is down and automatic reconnect is switched off, so nothing will be done about it",
+            "message": "the tunnel is down and automatic reconnect is switched off, so nothing will be done about it",
+            "translation": "隧道不通，但自动重连已关闭，不会有任何动作"
+        },
+        {
+            "id": "no answer yet ({Streak} of {Threshold} failures): {Detail}",
+            "message": "no answer yet ({Streak} of {Threshold} failures): {Detail}",
+            "translation": "暂未收到响应（第 {Streak}/{Threshold} 次失败）：{Detail}",
             "placeholders": [
                 {
                     "id": "Streak",
@@ -1390,13 +1437,31 @@
                     "underlyingType": "int",
                     "argNum": 2,
                     "expr": "dlg.setting.threshold"
+                },
+                {
+                    "id": "Detail",
+                    "string": "%[3]s",
+                    "type": "string",
+                    "underlyingType": "string",
+                    "argNum": 3,
+                    "expr": "detail"
                 }
             ]
         },
         {
-            "id": "the tunnel looks down; the service should be re-resolving the endpoint",
-            "message": "the tunnel looks down; the service should be re-resolving the endpoint",
-            "translation": "隧道看起来已断，服务应当正在重新解析对端地址"
+            "id": "the tunnel is down and the machine has no network: the service is holding off until the network returns, then it rebuilds the tunnel",
+            "message": "the tunnel is down and the machine has no network: the service is holding off until the network returns, then it rebuilds the tunnel",
+            "translation": "隧道不通，且本机没有网络：服务已暂停恢复，等网络恢复后会自动重建隧道"
+        },
+        {
+            "id": "the tunnel is down: the service keeps retrying (re-resolve, rebuild the peer, rotate the port); the network check is off, so it cannot tell that the machine is offline",
+            "message": "the tunnel is down: the service keeps retrying (re-resolve, rebuild the peer, rotate the port); the network check is off, so it cannot tell that the machine is offline",
+            "translation": "隧道不通：服务正在持续重试（重解析地址 → 重建 peer → 换源端口）；网络检测已关闭，所以它无法判断本机是否离线"
+        },
+        {
+            "id": "the tunnel is down while the machine has a network: the service is recovering it (re-resolve, rebuild the peer, rotate the port)",
+            "message": "the tunnel is down while the machine has a network: the service is recovering it (re-resolve, rebuild the peer, rotate the port)",
+            "translation": "隧道不通，但本机网络正常：服务正在恢复（重解析地址 → 重建 peer → 换源端口）"
         },
         {
             "id": "cannot be judged: no probe target and no PersistentKeepalive",
@@ -1552,6 +1617,51 @@
             "translation": "TCP 连接"
         },
         {
+            "id": "\u0026Network check:",
+            "message": "\u0026Network check:",
+            "translation": "网络检测(\u0026N)："
+        },
+        {
+            "id": "On, only stop when every check fails (recommended)",
+            "message": "On, only stop when every check fails (recommended)",
+            "translation": "开启，仅当所有检测都失败时才暂停（推荐）"
+        },
+        {
+            "id": "On, stop as soon as one check fails",
+            "message": "On, stop as soon as one check fails",
+            "translation": "开启，任一检测失败即暂停"
+        },
+        {
+            "id": "Off, always keep trying",
+            "message": "Off, always keep trying",
+            "translation": "关闭，始终尝试恢复"
+        },
+        {
+            "id": "Before recovering the tunnel, the service asks whether this machine has a network at all: the routing table, a ping to the gateway, a TCP connection to a public address and a DNS query, all of them without using the tunnel. While the machine is offline there is nothing to recover, and the attempts only waste lookups and burn through the escalation; the tunnel is rebuilt the moment the network returns. Stored as ReconnectNetCheck.",
+            "message": "Before recovering the tunnel, the service asks whether this machine has a network at all: the routing table, a ping to the gateway, a TCP connection to a public address and a DNS query, all of them without using the tunnel. While the machine is offline there is nothing to recover, and the attempts only waste lookups and burn through the escalation; the tunnel is rebuilt the moment the network returns. Stored as ReconnectNetCheck.",
+            "translation": "恢复隧道之前，服务会先确认本机到底有没有网络：读路由表、ping 网关、向公网地址发一次 TCP 连接、再查一次 DNS，全程不经过隧道。断网期间没有可恢复的东西，那些尝试只会白白消耗解析并把升级阶梯烧光；网络一回来就立刻重建隧道。存储为 ReconnectNetCheck。"
+        },
+        {
+            "id": "Check \u0026targets:",
+            "message": "Check \u0026targets:",
+            "translation": "检测目标(\u0026T)："
+        },
+        {
+            "id": "Comma-separated addresses the network check connects to, such as 223.5.5.5:443, 1.1.1.1:443. A bare address means port 443. Leave it empty to use the built-in set: {DefaultNetCheckTargets__}. Stored as ReconnectNetCheckTargets.",
+            "message": "Comma-separated addresses the network check connects to, such as 223.5.5.5:443, 1.1.1.1:443. A bare address means port 443. Leave it empty to use the built-in set: {DefaultNetCheckTargets__}. Stored as ReconnectNetCheckTargets.",
+            "translation": "网络检测要连接的地址，逗号分隔，例如 223.5.5.5:443, 1.1.1.1:443；只写地址时按 443 端口处理。留空则使用内置目标：{DefaultNetCheckTargets__}。存储为 ReconnectNetCheckTargets。",
+            "placeholders": [
+                {
+                    "id": "DefaultNetCheckTargets__",
+                    "string": "%[1]s",
+                    "type": "string",
+                    "underlyingType": "string",
+                    "argNum": 1,
+                    "expr": "strings.Join(reconnect.DefaultNetCheckTargets, \", \")"
+                }
+            ]
+        },
+        {
             "id": "Invalid probe interval",
             "message": "Invalid probe interval",
             "translation": "探测间隔无效"
@@ -1570,6 +1680,11 @@
             "id": "Invalid probe target",
             "message": "Invalid probe target",
             "translation": "探测地址无效"
+        },
+        {
+            "id": "Invalid network check targets",
+            "message": "Invalid network check targets",
+            "translation": "网络检测目标无效"
         },
         {
             "id": "‘{Text}’ is not a whole number",
@@ -1617,50 +1732,42 @@
         {
             "id": "Status: Unknown",
             "message": "Status: Unknown",
-            "translation": "状态: 未知",
-            "translatorComment": "Copied from source."
+            "translation": "状态: 未知"
         },
         {
             "id": "Addresses: None",
             "message": "Addresses: None",
-            "translation": "地址: 无",
-            "translatorComment": "Copied from source."
+            "translation": "地址: 无"
         },
         {
             "id": "\u0026Manage tunnels…",
             "message": "\u0026Manage tunnels…",
-            "translation": "管理隧道… (\u0026M)",
-            "translatorComment": "Copied from source."
+            "translation": "管理隧道… (\u0026M)"
         },
         {
             "id": "\u0026Import tunnel(s) from file…",
             "message": "\u0026Import tunnel(s) from file…",
-            "translation": "从文件导入隧道… (\u0026I)",
-            "translatorComment": "Copied from source."
+            "translation": "从文件导入隧道… (\u0026I)"
         },
         {
             "id": "E\u0026xit",
             "message": "E\u0026xit",
-            "translation": "退出 (\u0026E)",
-            "translatorComment": "Copied from source."
+            "translation": "退出 (\u0026E)"
         },
         {
             "id": "\u0026Tunnels",
             "message": "\u0026Tunnels",
-            "translation": "隧道 (\u0026T)",
-            "translatorComment": "Copied from source."
+            "translation": "隧道 (\u0026T)"
         },
         {
             "id": "WireGuard Activated",
             "message": "WireGuard Activated",
-            "translation": "WireGuard 已连接",
-            "translatorComment": "Copied from source."
+            "translation": "WireGuard 已连接"
         },
         {
             "id": "The {Name} tunnel has been activated.",
             "message": "The {Name} tunnel has been activated.",
             "translation": "隧道「{Name}」已连接。",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Name",
@@ -1675,14 +1782,12 @@
         {
             "id": "WireGuard Deactivated",
             "message": "WireGuard Deactivated",
-            "translation": "WireGuard 已断开",
-            "translatorComment": "Copied from source."
+            "translation": "WireGuard 已断开"
         },
         {
             "id": "The {Name} tunnel has been deactivated.",
             "message": "The {Name} tunnel has been deactivated.",
             "translation": "隧道「{Name}」已断开连接。",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Name",
@@ -1697,14 +1802,12 @@
         {
             "id": "WireGuard Tunnel Error",
             "message": "WireGuard Tunnel Error",
-            "translation": "WireGuard 隧道错误",
-            "translatorComment": "Copied from source."
+            "translation": "WireGuard 隧道错误"
         },
         {
             "id": "Status: {StateText}",
             "message": "Status: {StateText}",
             "translation": "状态: {StateText}",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "StateText",
@@ -1720,7 +1823,6 @@
             "id": "Addresses: {EnumerationSeparator}",
             "message": "Addresses: {EnumerationSeparator}",
             "translation": "地址: {EnumerationSeparator}",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "EnumerationSeparator",
@@ -1735,26 +1837,22 @@
         {
             "id": "An Update is Available!",
             "message": "An Update is Available!",
-            "translation": "发现更新！",
-            "translatorComment": "Copied from source."
+            "translation": "发现更新！"
         },
         {
             "id": "WireGuard Update Available",
             "message": "WireGuard Update Available",
-            "translation": "WireGuard 更新",
-            "translatorComment": "Copied from source."
+            "translation": "WireGuard 更新"
         },
         {
             "id": "An update to WireGuard is now available. You are advised to update as soon as possible.",
             "message": "An update to WireGuard is now available. You are advised to update as soon as possible.",
-            "translation": "新的 WireGuard 版本发布了。强烈建议您现在安装。",
-            "translatorComment": "Copied from source."
+            "translation": "新的 WireGuard 版本发布了。强烈建议您现在安装。"
         },
         {
             "id": "Tunnels",
             "message": "Tunnels",
-            "translation": "隧道",
-            "translatorComment": "Copied from source."
+            "translation": "隧道"
         },
         {
             "id": "\u0026Reconnect status",
@@ -1779,68 +1877,57 @@
         {
             "id": "\u0026Edit",
             "message": "\u0026Edit",
-            "translation": "编辑 (\u0026E)",
-            "translatorComment": "Copied from source."
+            "translation": "编辑 (\u0026E)"
         },
         {
             "id": "Add \u0026empty tunnel…",
             "message": "Add \u0026empty tunnel…",
-            "translation": "新建空隧道… (\u0026E)",
-            "translatorComment": "Copied from source."
+            "translation": "新建空隧道… (\u0026E)"
         },
         {
             "id": "Add Tunnel",
             "message": "Add Tunnel",
-            "translation": "新建隧道",
-            "translatorComment": "Copied from source."
+            "translation": "新建隧道"
         },
         {
             "id": "Remove selected tunnel(s)",
             "message": "Remove selected tunnel(s)",
-            "translation": "删除所选隧道",
-            "translatorComment": "Copied from source."
+            "translation": "删除所选隧道"
         },
         {
             "id": "Export all tunnels to zip",
             "message": "Export all tunnels to zip",
-            "translation": "导出所有隧道 (ZIP 压缩包)",
-            "translatorComment": "Copied from source."
+            "translation": "导出所有隧道 (ZIP 压缩包)"
         },
         {
             "id": "\u0026Toggle",
             "message": "\u0026Toggle",
-            "translation": "切换连接状态 (\u0026T)",
-            "translatorComment": "Copied from source."
+            "translation": "切换连接状态 (\u0026T)"
         },
         {
             "id": "Export all tunnels to \u0026zip…",
             "message": "Export all tunnels to \u0026zip…",
-            "translation": "导出所有隧道 (ZIP 压缩包)… (\u0026Z)",
-            "translatorComment": "Copied from source."
+            "translation": "导出所有隧道 (ZIP 压缩包)… (\u0026Z)"
         },
         {
             "id": "Edit \u0026selected tunnel…",
             "message": "Edit \u0026selected tunnel…",
-            "translation": "编辑所选隧道… (\u0026E)",
-            "translatorComment": "Copied from source."
+            "translation": "编辑所选隧道… (\u0026E)"
         },
         {
             "id": "\u0026Remove selected tunnel(s)",
             "message": "\u0026Remove selected tunnel(s)",
-            "translation": "删除所选隧道 (\u0026R)",
-            "translatorComment": "Copied from source."
+            "translation": "删除所选隧道 (\u0026R)"
         },
         {
             "id": "no configuration files were found",
             "message": "no configuration files were found",
-            "translation": "未找到配置文件",
-            "translatorComment": "Copied from source."
+            "translation": "未找到配置文件"
         },
         {
             "id": "Could not import selected configuration: {LastErr}",
             "message": "Could not import selected configuration: {LastErr}",
             "translation": "无法导入配置: {LastErr}",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "LastErr",
@@ -1856,7 +1943,6 @@
             "id": "Could not enumerate existing tunnels: {Err}",
             "message": "Could not enumerate existing tunnels: {Err}",
             "translation": "无法列出现有隧道: {Err}",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Err",
@@ -1872,7 +1958,6 @@
             "id": "Another tunnel already exists with the name ‘{Name}’",
             "message": "Another tunnel already exists with the name ‘{Name}’",
             "translation": "另一个同名的隧道「{Name}」已存在",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Name",
@@ -1888,7 +1973,6 @@
             "id": "Unable to import configuration: {LastErr}",
             "message": "Unable to import configuration: {LastErr}",
             "translation": "无法导入配置: {LastErr}",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "LastErr",
@@ -1903,8 +1987,7 @@
         {
             "id": "Imported tunnels",
             "message": "Imported tunnels",
-            "translation": "导入隧道",
-            "translatorComment": "Copied from source."
+            "translation": "导入隧道"
         },
         {
             "id": "Imported {M} tunnels",
@@ -1967,8 +2050,7 @@
         {
             "id": "Unable to create tunnel",
             "message": "Unable to create tunnel",
-            "translation": "无法创建隧道",
-            "translatorComment": "Copied from source."
+            "translation": "无法创建隧道"
         },
         {
             "id": "Delete {TunnelCount} tunnels",
@@ -2024,7 +2106,6 @@
             "id": "Delete tunnel ‘{TunnelName}’",
             "message": "Delete tunnel ‘{TunnelName}’",
             "translation": "删除隧道「{TunnelName}」",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "TunnelName",
@@ -2040,7 +2121,6 @@
             "id": "Are you sure you would like to delete tunnel ‘{TunnelName}’?",
             "message": "Are you sure you would like to delete tunnel ‘{TunnelName}’?",
             "translation": "您确定要删除隧道「{TunnelName}」吗？",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "TunnelName",
@@ -2056,7 +2136,6 @@
             "id": "{Question} You cannot undo this action.",
             "message": "{Question} You cannot undo this action.",
             "translation": "{Question}此操作无法撤销。",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Question",
@@ -2071,14 +2150,12 @@
         {
             "id": "Unable to delete tunnel",
             "message": "Unable to delete tunnel",
-            "translation": "无法删除隧道",
-            "translatorComment": "Copied from source."
+            "translation": "无法删除隧道"
         },
         {
             "id": "A tunnel was unable to be removed: {Error}",
             "message": "A tunnel was unable to be removed: {Error}",
             "translation": "无法删除隧道: {Error}",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Error",
@@ -2093,8 +2170,7 @@
         {
             "id": "Unable to delete tunnels",
             "message": "Unable to delete tunnels",
-            "translation": "无法删除隧道",
-            "translatorComment": "Copied from source."
+            "translation": "无法删除隧道"
         },
         {
             "id": "{Lenerrors} tunnels were unable to be removed.",
@@ -2124,38 +2200,32 @@
         {
             "id": "Configuration Files (*.zip, *.conf)|*.zip;*.conf|All Files (*.*)|*.*",
             "message": "Configuration Files (*.zip, *.conf)|*.zip;*.conf|All Files (*.*)|*.*",
-            "translation": "配置文件 (*.zip, *.conf)|*.zip;*.conf|所有文件 (*.*)|*.*",
-            "translatorComment": "Copied from source."
+            "translation": "配置文件 (*.zip, *.conf)|*.zip;*.conf|所有文件 (*.*)|*.*"
         },
         {
             "id": "Import tunnel(s) from file",
             "message": "Import tunnel(s) from file",
-            "translation": "从文件导入隧道",
-            "translatorComment": "Copied from source."
+            "translation": "从文件导入隧道"
         },
         {
             "id": "Configuration ZIP Files (*.zip)|*.zip",
             "message": "Configuration ZIP Files (*.zip)|*.zip",
-            "translation": "配置文件 (*.zip)|*.zip",
-            "translatorComment": "Copied from source."
+            "translation": "配置文件 (*.zip)|*.zip"
         },
         {
             "id": "Export tunnels to zip",
             "message": "Export tunnels to zip",
-            "translation": "导出配置文件 (ZIP 压缩包)",
-            "translatorComment": "Copied from source."
+            "translation": "导出配置文件 (ZIP 压缩包)"
         },
         {
             "id": "Error Exiting WireGuard",
             "message": "Error Exiting WireGuard",
-            "translation": "退出 WireGuard 时出错",
-            "translatorComment": "Copied from source."
+            "translation": "退出 WireGuard 时出错"
         },
         {
             "id": "Unable to exit service due to: {Err}. You may want to stop WireGuard from the service manager.",
             "message": "Unable to exit service due to: {Err}. You may want to stop WireGuard from the service manager.",
             "translation": "无法停止服务: {Err}。您可能需要在服务管理器中手动停止 WireGuard 服务。",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Err",
@@ -2170,44 +2240,37 @@
         {
             "id": "An update to WireGuard is available. It is highly advisable to update without delay.",
             "message": "An update to WireGuard is available. It is highly advisable to update without delay.",
-            "translation": "发现新版 WireGuard。强烈建议您现在安装。",
-            "translatorComment": "Copied from source."
+            "translation": "发现新版 WireGuard。强烈建议您现在安装。"
         },
         {
             "id": "Status: Waiting for user",
             "message": "Status: Waiting for user",
-            "translation": "状态: 等待用户",
-            "translatorComment": "Copied from source."
+            "translation": "状态: 等待用户"
         },
         {
             "id": "Update Now",
             "message": "Update Now",
-            "translation": "立即更新",
-            "translatorComment": "Copied from source."
+            "translation": "立即更新"
         },
         {
             "id": "Please ask the system administrator to update.",
             "message": "Please ask the system administrator to update.",
-            "translation": "请联系系统管理员进行更新。",
-            "translatorComment": "Copied from source."
+            "translation": "请联系系统管理员进行更新。"
         },
         {
             "id": "Status: Waiting for administrator",
             "message": "Status: Waiting for administrator",
-            "translation": "状态: 等待管理员",
-            "translatorComment": "Copied from source."
+            "translation": "状态: 等待管理员"
         },
         {
             "id": "Status: Waiting for updater service",
             "message": "Status: Waiting for updater service",
-            "translation": "状态: 等待更新服务",
-            "translatorComment": "Copied from source."
+            "translation": "状态: 等待更新服务"
         },
         {
             "id": "Error: {Err}. Please try again.",
             "message": "Error: {Err}. Please try again.",
             "translation": "错误: {Err}。请重试。",
-            "translatorComment": "Copied from source.",
             "placeholders": [
                 {
                     "id": "Err",
@@ -2222,8 +2285,7 @@
         {
             "id": "Status: Complete!",
             "message": "Status: Complete!",
-            "translation": "状态: 完成！",
-            "translatorComment": "Copied from source."
+            "translation": "状态: 完成！"
         },
         {
             "id": "http2: Framer {F}: failed to decode just-written frame",

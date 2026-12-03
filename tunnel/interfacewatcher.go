@@ -38,7 +38,14 @@ type interfaceWatcher struct {
 	adapter *driver.Adapter
 	luid    winipcfg.LUID
 
-	setupMutex              sync.Mutex
+	setupMutex sync.Mutex
+	// running marks the point after which a setup failure stops being fatal.
+	// destroyed stops the retry loop when the service is shutting down, and
+	// retrying/inRetry keep it to one loop at a time.
+	running                 bool
+	destroyed               bool
+	retrying                bool
+	inRetry                 bool
 	interfaceChangeCallback winipcfg.ChangeCallback
 	changeCallbacks4        []winipcfg.ChangeCallback
 	changeCallbacks6        []winipcfg.ChangeCallback
@@ -46,7 +53,9 @@ type interfaceWatcher struct {
 	watchdog                *time.Timer
 }
 
-func (iw *interfaceWatcher) setup(family winipcfg.AddressFamily) {
+// setup applies one address family's configuration and reports whether it
+// landed. What a failure means is decided by fail(), not here.
+func (iw *interfaceWatcher) setup(family winipcfg.AddressFamily) bool {
 	iw.watchdog.Stop()
 	var changeCallbacks *[]winipcfg.ChangeCallback
 	var ipversion string
@@ -57,7 +66,7 @@ func (iw *interfaceWatcher) setup(family winipcfg.AddressFamily) {
 		changeCallbacks = &iw.changeCallbacks6
 		ipversion = "v6"
 	} else {
-		return
+		return true
 	}
 	if len(*changeCallbacks) != 0 {
 		for _, cb := range *changeCallbacks {
@@ -71,20 +80,95 @@ func (iw *interfaceWatcher) setup(family winipcfg.AddressFamily) {
 		log.Printf("Monitoring MTU of default %s routes", ipversion)
 		*changeCallbacks, err = monitorMTU(family, iw.luid)
 		if err != nil {
-			iw.errors <- interfaceWatcherError{services.ErrorMonitorMTUChanges, err}
-			return
+			iw.fail(services.ErrorMonitorMTUChanges, err)
+			return false
 		}
 	}
 
 	log.Printf("Setting device %s addresses", ipversion)
 	err = configureInterface(family, iw.conf, iw.luid)
 	if err != nil {
-		iw.errors <- interfaceWatcherError{services.ErrorSetNetConfig, err}
-		return
+		iw.fail(services.ErrorSetNetConfig, err)
+		return false
 	}
 	evaluateDynamicPitfalls(family, iw.conf, iw.luid)
 
-	iw.started <- family
+	// The service only needs one of these to announce that it is running, and
+	// a blocking send from a retry would deadlock against a reader that is no
+	// longer reading.
+	select {
+	case iw.started <- family:
+	default:
+	}
+	return true
+}
+
+// fail reports a failed interface setup.
+//
+// During startup that is fatal, and it should be: there is no tunnel to keep and
+// half a tunnel is worse than none. After the tunnel is up it must not be, and
+// the difference is exactly the one between a client that survives a bad network
+// change and one that has to be reconnected by hand. Configuring the adapter is
+// the most fragile thing this service does — addresses, routes, metric, MTU and
+// DNS, each of them a syscall into a network stack that is being rearranged
+// underneath it — and a link that comes and goes can make one of them fail
+// transiently. Exiting over that throws away a working tunnel service, and
+// nothing used to restart it: the tunnel stayed down until somebody clicked
+// connect.
+//
+// So after startup the failure is logged and retried here, while the reconnect
+// watchdog keeps re-asserting the same configuration from its own side.
+func (iw *interfaceWatcher) fail(serviceError services.Error, err error) {
+	if !iw.running {
+		iw.errors <- interfaceWatcherError{serviceError: serviceError, err: err}
+		return
+	}
+	journalf("Auto-reconnect: %v: %v (the tunnel stays up and the interface configuration will be retried)", serviceError, err)
+	if iw.retrying || iw.inRetry {
+		return
+	}
+	iw.retrying = true
+	go iw.retrySetup()
+}
+
+// retrySetup re-applies both families until they land, backing off from two
+// seconds to five minutes. It never gives up: while the network is being
+// rearranged there is nothing better to do, and the backoff makes a hopeless
+// case cost one syscall every five minutes.
+//
+// Both families are retried rather than only the one that failed, because a
+// network change usually breaks them together and a second attempt is cheaper
+// than a second retry loop with its own bookkeeping.
+func (iw *interfaceWatcher) retrySetup() {
+	defer func() {
+		iw.setupMutex.Lock()
+		iw.retrying = false
+		iw.setupMutex.Unlock()
+	}()
+	delay := 2 * time.Second
+	for {
+		time.Sleep(delay)
+		iw.setupMutex.Lock()
+		if iw.destroyed {
+			iw.setupMutex.Unlock()
+			return
+		}
+		iw.inRetry = true
+		ok4 := iw.setup(windows.AF_INET)
+		ok6 := iw.setup(windows.AF_INET6)
+		iw.inRetry = false
+		iw.setupMutex.Unlock()
+		if ok4 && ok6 {
+			journalf("Auto-reconnect: the interface configuration was applied on a retry")
+			return
+		}
+		if delay < 5*time.Minute {
+			delay *= 2
+			if delay > 5*time.Minute {
+				delay = 5 * time.Minute
+			}
+		}
+	}
 }
 
 func watchInterface() (*interfaceWatcher, error) {
@@ -93,7 +177,12 @@ func watchInterface() (*interfaceWatcher, error) {
 		started: make(chan winipcfg.AddressFamily, 4),
 	}
 	iw.watchdog = time.AfterFunc(time.Duration(1<<63-1), func() {
-		iw.errors <- interfaceWatcherError{services.ErrorCreateNetworkAdapter, errors.New("TCP/IP interface for adapter did not appear after one minute")}
+		iw.setupMutex.Lock()
+		defer iw.setupMutex.Unlock()
+		// Fires when the adapter's TCP/IP interface never appeared, which at
+		// startup means the tunnel cannot work at all. Through fail() that is
+		// fatal then, and a logged retry afterwards.
+		iw.fail(services.ErrorCreateNetworkAdapter, errors.New("TCP/IP interface for adapter did not appear after one minute"))
 	})
 	iw.watchdog.Stop()
 	var err error
@@ -147,10 +236,57 @@ func (iw *interfaceWatcher) Configure(adapter *driver.Adapter, conf *conf.Config
 		}
 	}
 	iw.storedEvents = nil
+	// Only now is a setup failure a transient one. Setting this before the
+	// replay above would turn a genuinely broken startup — no addresses on the
+	// adapter, which is exactly what the replay is there to apply — into a
+	// logged warning and a retry loop, and the service would announce itself as
+	// running with an interface that carries nothing.
+	iw.running = true
+}
+
+// Reassert re-applies everything about the interface that is not the peer
+// configuration: the adapter state, the addresses, the routes, the metric, the
+// MTU and the DNS servers.
+//
+// It exists for one situation. A client machine that loses its network for long
+// enough can come back with the interface layer damaged rather than the tunnel:
+// Windows deconfigures addresses on an adapter whose network went away, the
+// adapter can be left down, and the routing table is rebuilt around it. The
+// watchdog's own ladder only ever rewrites peer configuration, so in that state
+// it reports success on every attempt while nothing can possibly pass traffic.
+// Re-running what startup runs, once, when the network is known to be back, is
+// the repair.
+func (iw *interfaceWatcher) Reassert() error {
+	iw.setupMutex.Lock()
+	defer iw.setupMutex.Unlock()
+	if iw.adapter == nil || iw.conf == nil || iw.luid == 0 {
+		return errors.New("the interface is not configured yet")
+	}
+	state, err := iw.adapter.AdapterState()
+	if err != nil {
+		return fmt.Errorf("unable to read the adapter state: %w", err)
+	}
+	if state != driver.AdapterStateUp {
+		journalf("Auto-reconnect: the adapter was in state %d, bringing it back up", state)
+		if err := iw.adapter.SetAdapterState(driver.AdapterStateUp); err != nil {
+			return fmt.Errorf("unable to bring the adapter up: %w", err)
+		}
+	}
+	var firstErr error
+	for _, family := range []winipcfg.AddressFamily{windows.AF_INET, windows.AF_INET6} {
+		if err := configureInterface(family, iw.conf, iw.luid); err != nil {
+			journalf("Auto-reconnect: re-applying the interface configuration failed: %v", err)
+			if firstErr == nil {
+				firstErr = err
+			}
+		}
+	}
+	return firstErr
 }
 
 func (iw *interfaceWatcher) Destroy() {
 	iw.setupMutex.Lock()
+	iw.destroyed = true
 	iw.watchdog.Stop()
 	changeCallbacks4 := iw.changeCallbacks4
 	changeCallbacks6 := iw.changeCallbacks6

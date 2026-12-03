@@ -22,6 +22,7 @@ import (
 	"golang.zx2c4.com/wireguard/windows/ringlogger"
 	"golang.zx2c4.com/wireguard/windows/services"
 	"golang.zx2c4.com/wireguard/windows/tunnel/winipcfg"
+	"golang.zx2c4.com/wireguard/windows/version"
 )
 
 type tunnelService struct {
@@ -84,6 +85,16 @@ func (service *tunnelService) Execute(args []string, r <-chan svc.ChangeRequest,
 		if reconnector != nil {
 			reconnector.Stop()
 		}
+		if journal != nil {
+			// After the watchdog has stopped, so that its own last lines land
+			// before this one and the file ends with the reason.
+			if logErr != nil {
+				journalEvent("EXIT", "error", logErr.Error())
+			} else {
+				journalEvent("EXIT", "reason", "stopped")
+			}
+			journal.Close()
+		}
 		if logErr == nil && adapter != nil && config != nil {
 			logErr = runScriptCommand(config.Interface.PreDown, config.Name)
 		}
@@ -120,6 +131,24 @@ func (service *tunnelService) Execute(args []string, r <-chan svc.ChangeRequest,
 	config.DeduplicateNetworkEntries()
 
 	log.SetPrefix(fmt.Sprintf("[%s] ", config.Name))
+
+	// Opened here on purpose: the Data directory is protected, so the handle
+	// has to be created while the service still has the privileges to do it.
+	// Everything below this point runs with the same handle after the token is
+	// dropped.
+	journal = openDiagnostics(config.Name)
+	if journal != nil {
+		probe := "none"
+		if config.Interface.ReconnectProbe != "" {
+			probe = config.Interface.ReconnectProbe
+		}
+		journalEvent("START",
+			"probe", probe,
+			"method", config.Interface.ReconnectMethod,
+			"netcheck", config.Interface.ReconnectNetCheck,
+			"autoreconnect", map[bool]string{true: "on", false: "off"}[!config.Interface.AutoReconnectOff],
+			"version", version.Number)
+	}
 
 	services.PrintStarting()
 
@@ -223,7 +252,7 @@ func (service *tunnelService) Execute(args []string, r <-chan svc.ChangeRequest,
 	if config.Interface.AutoReconnectOff {
 		log.Println("Auto-reconnect is disabled by configuration")
 	} else {
-		reconnector = newReconnectWatcher(adapter, config, reconnectHosts)
+		reconnector = newReconnectWatcher(adapter, config, reconnectHosts, luid, watcher.Reassert)
 		if reconnector == nil {
 			log.Println("Auto-reconnect: no peer uses a hostname endpoint, so there is nothing to re-resolve")
 		} else {

@@ -7,6 +7,7 @@ package conf
 
 import (
 	"encoding/base64"
+	"net"
 	"net/netip"
 	"net/url"
 	"strconv"
@@ -156,6 +157,78 @@ func parseReconnectMethod(s string) (string, error) {
 // copy of the rules that could drift.
 func ValidateProbeTarget(s string) error {
 	_, err := parseProbeTarget(s)
+	return err
+}
+
+// parseNetCheckMode accepts the two ways of combining the network checks, plus
+// the switch that turns them off.
+func parseNetCheckMode(s string) (string, error) {
+	switch strings.ToLower(strings.TrimSpace(s)) {
+	case "all", "any", "off":
+		return strings.ToLower(strings.TrimSpace(s)), nil
+	}
+	return "", &ParseError{l18n.Sprintf("Network check mode must be all, any or off"), s}
+}
+
+// maxNetCheckTargets bounds the list. Every target costs a goroutine and a
+// connection attempt per check, and the checks run every few seconds, so an
+// accidental paste of a thousand addresses would be a self-inflicted load.
+const maxNetCheckTargets = 8
+
+// parseNetCheckTargets accepts a comma-separated list of addresses to test the
+// network with, each either host:port or a bare address.
+//
+// Only literal addresses are accepted. A hostname here would need the resolver
+// this check exists to work without: the whole point is that the machine can be
+// judged while DNS is dead, and a target that has to be resolved turns the
+// check into a second victim of the outage.
+func parseNetCheckTargets(s string) (string, error) {
+	var cleaned []string
+	if strings.TrimSpace(s) != "" {
+		for _, target := range strings.Split(s, ",") {
+			target = strings.TrimSpace(target)
+			if target == "" {
+				continue
+			}
+			if err := validateNetCheckTarget(target); err != nil {
+				return "", err
+			}
+			cleaned = append(cleaned, target)
+		}
+	}
+	if len(cleaned) > maxNetCheckTargets {
+		return "", &ParseError{l18n.Sprintf("Too many network check targets, at most %d are allowed", maxNetCheckTargets), s}
+	}
+	return strings.Join(cleaned, ", "), nil
+}
+
+// validateNetCheckTarget accepts an IPv4 or IPv6 literal with an optional port.
+func validateNetCheckTarget(target string) error {
+	host, port := target, ""
+	if h, p, err := net.SplitHostPort(target); err == nil {
+		host, port = h, p
+		if port == "" {
+			return &ParseError{l18n.Sprintf("Invalid port"), target}
+		}
+	}
+	host = strings.TrimSuffix(strings.TrimPrefix(host, "["), "]")
+	if _, err := netip.ParseAddr(host); err != nil {
+		return &ParseError{l18n.Sprintf("Network check targets must be literal addresses such as 223.5.5.5:443, because the check has to work while name resolution does not"), target}
+	}
+	if port != "" {
+		number, err := strconv.Atoi(port)
+		if err != nil || number < 1 || number > 65535 {
+			return &ParseError{l18n.Sprintf("Invalid port"), target}
+		}
+	}
+	return nil
+}
+
+// ValidateNetCheckTargets reports whether s is an acceptable
+// ReconnectNetCheckTargets value, in the same words the parser would use, so
+// that the dialog cannot save something the parser will later refuse.
+func ValidateNetCheckTargets(s string) error {
+	_, err := parseNetCheckTargets(s)
 	return err
 }
 
@@ -413,6 +486,18 @@ func FromWgQuick(s, name string) (*Config, error) {
 					return nil, err
 				}
 				conf.Interface.ReconnectWebhook = webhook
+			case "reconnectnetcheck":
+				mode, err := parseNetCheckMode(val)
+				if err != nil {
+					return nil, err
+				}
+				conf.Interface.ReconnectNetCheck = mode
+			case "reconnectnetchecktargets":
+				targets, err := parseNetCheckTargets(val)
+				if err != nil {
+					return nil, err
+				}
+				conf.Interface.ReconnectNetCheckTargets = targets
 			default:
 				return nil, &ParseError{l18n.Sprintf("Invalid key for [Interface] section"), key}
 			}
@@ -552,13 +637,15 @@ func FromDriverConfiguration(interfaze *driver.Interface, existingConfig *Config
 			// runtime configuration while a tunnel is up and the stored one
 			// while it is down, so a tunnel would appear to lose its reconnect
 			// settings simply by being started.
-			AutoReconnectOff:   existingConfig.Interface.AutoReconnectOff,
-			ReconnectMethod:    existingConfig.Interface.ReconnectMethod,
-			ReconnectProbe:     existingConfig.Interface.ReconnectProbe,
-			ReconnectInterval:  existingConfig.Interface.ReconnectInterval,
-			ReconnectTimeout:   existingConfig.Interface.ReconnectTimeout,
-			ReconnectThreshold: existingConfig.Interface.ReconnectThreshold,
-			ReconnectWebhook:   existingConfig.Interface.ReconnectWebhook,
+			AutoReconnectOff:         existingConfig.Interface.AutoReconnectOff,
+			ReconnectMethod:          existingConfig.Interface.ReconnectMethod,
+			ReconnectProbe:           existingConfig.Interface.ReconnectProbe,
+			ReconnectInterval:        existingConfig.Interface.ReconnectInterval,
+			ReconnectTimeout:         existingConfig.Interface.ReconnectTimeout,
+			ReconnectThreshold:       existingConfig.Interface.ReconnectThreshold,
+			ReconnectWebhook:         existingConfig.Interface.ReconnectWebhook,
+			ReconnectNetCheck:        existingConfig.Interface.ReconnectNetCheck,
+			ReconnectNetCheckTargets: existingConfig.Interface.ReconnectNetCheckTargets,
 		},
 	}
 	if interfaze.Flags&driver.InterfaceHasPrivateKey != 0 {
