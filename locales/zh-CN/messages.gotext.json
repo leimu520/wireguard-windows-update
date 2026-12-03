@@ -744,7 +744,7 @@
         {
             "id": "Tunnel self-heal:",
             "message": "Tunnel self-heal:",
-            "translation": "隧道自愈："
+            "translation": "隧道自愈:"
         },
         {
             "id": "pre-up",
@@ -1252,22 +1252,22 @@
         {
             "id": "Network check:",
             "message": "Network check:",
-            "translation": "网络检测："
+            "translation": "网络检测:"
         },
         {
             "id": "Checks used:",
             "message": "Checks used:",
-            "translation": "启用的检测："
+            "translation": "启用的检测:"
         },
         {
             "id": "Network:",
             "message": "Network:",
-            "translation": "网络："
+            "translation": "网络:"
         },
         {
             "id": "Network detail:",
             "message": "Network detail:",
-            "translation": "网络详情："
+            "translation": "网络详情:"
         },
         {
             "id": "Assessment:",
@@ -1644,7 +1644,7 @@
         {
             "id": "\u0026Network check:",
             "message": "\u0026Network check:",
-            "translation": "网络检测："
+            "translation": "网络检测:"
         },
         {
             "id": "On, only stop when every check fails (recommended)",
@@ -1669,7 +1669,7 @@
         {
             "id": "Checks to \u0026use:",
             "message": "Checks to \u0026use:",
-            "translation": "启用的检测项："
+            "translation": "启用的检测项:"
         },
         {
             "id": "\u0026Routing table",
@@ -1699,7 +1699,7 @@
         {
             "id": "TCP check \u0026targets:",
             "message": "TCP check \u0026targets:",
-            "translation": "TCP 检测目标："
+            "translation": "TCP 检测目标:"
         },
         {
             "id": "Addresses for the TCP connection check only, comma-separated, such as 223.5.5.5:443, 1.1.1.1:443. A bare address means port 443. Leave it empty to use the built-in set: {DefaultNetCheckTargets__}. The other checks need no addresses here: the routing table and the gateway come from your network adapters and the DNS check uses its own built-in resolvers. All checks run at the same time, so there is no order to pick. Stored as ReconnectNetCheckTargets.",
