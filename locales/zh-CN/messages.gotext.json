@@ -1647,9 +1647,9 @@
             "translation": "关闭，始终尝试恢复"
         },
         {
-            "id": "Before recovering the tunnel, the service asks whether this machine has a network at all: the routing table, a ping to the gateway, a TCP connection to a public address and a DNS query, all of them without using the tunnel. While the machine is offline there is nothing to recover, and the attempts only waste lookups and burn through the escalation; the tunnel is rebuilt the moment the network returns. Stored as ReconnectNetCheck.",
-            "message": "Before recovering the tunnel, the service asks whether this machine has a network at all: the routing table, a ping to the gateway, a TCP connection to a public address and a DNS query, all of them without using the tunnel. While the machine is offline there is nothing to recover, and the attempts only waste lookups and burn through the escalation; the tunnel is rebuilt the moment the network returns. Stored as ReconnectNetCheck.",
-            "translation": "恢复隧道之前，服务会先确认本机到底有没有网络：读路由表、ping 网关、向公网地址发一次 TCP 连接、再查一次 DNS，全程不经过隧道。断网期间没有可恢复的东西，那些尝试只会白白消耗解析并把升级阶梯烧光；网络一回来就立刻重建隧道。存储为 ReconnectNetCheck。"
+            "id": "Before recovering the tunnel, the service asks whether this machine has a network at all: the routing table, a ping to the gateway, a TCP connection to a public address and a DNS query, all of them without using the tunnel. Which of them run is chosen with the checkboxes below. While the machine is offline there is nothing to recover, and the attempts only waste lookups and burn through the escalation; the tunnel is rebuilt the moment the network returns. Stored as ReconnectNetCheck.",
+            "message": "Before recovering the tunnel, the service asks whether this machine has a network at all: the routing table, a ping to the gateway, a TCP connection to a public address and a DNS query, all of them without using the tunnel. Which of them run is chosen with the checkboxes below. While the machine is offline there is nothing to recover, and the attempts only waste lookups and burn through the escalation; the tunnel is rebuilt the moment the network returns. Stored as ReconnectNetCheck.",
+            "translation": "恢复隧道之前，服务会先确认本机到底有没有网络：读路由表、ping 网关、向公网地址发一次 TCP 连接、再查一次 DNS，全程不经过隧道。运行哪几项在下方勾选。断网期间没有可恢复的东西，那些尝试只会白白消耗解析并把升级阶梯烧光；网络一回来就立刻重建隧道。存储为 ReconnectNetCheck。"
         },
         {
             "id": "Checks to \u0026use:",

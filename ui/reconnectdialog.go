@@ -270,7 +270,11 @@ func (dlg *reconnectStatusDialog) fillSettings() {
 	default:
 		dlg.netCheck.SetText(l18n.Sprintf("on, all checks have to fail"))
 	}
-	dlg.checksUsed.SetText(reconnect.DescribeSignalSet(dlg.setting.netSignals))
+	if dlg.setting.netEnabled {
+		dlg.checksUsed.SetText(reconnect.DescribeSignalSet(dlg.setting.netSignals))
+	} else {
+		dlg.checksUsed.SetText("-")
+	}
 }
 
 func (dlg *reconnectStatusDialog) stopped() bool {
@@ -495,19 +499,20 @@ func splitTargets(list string) []string {
 type reconnectSettingsDialog struct {
 	*walk.Dialog
 
-	enabled    *walk.CheckBox
-	method     *walk.ComboBox
-	target     *walk.LineEdit
-	interval   *walk.LineEdit
-	timeout    *walk.LineEdit
-	threshold  *walk.LineEdit
-	webhook    *walk.LineEdit
-	netCheck   *walk.ComboBox
-	sigRoute   *walk.CheckBox
-	sigGateway *walk.CheckBox
-	sigTCP     *walk.CheckBox
-	sigDNS     *walk.CheckBox
-	netTargets *walk.LineEdit
+	enabled         *walk.CheckBox
+	method          *walk.ComboBox
+	target          *walk.LineEdit
+	interval        *walk.LineEdit
+	timeout         *walk.LineEdit
+	threshold       *walk.LineEdit
+	webhook         *walk.LineEdit
+	netCheck        *walk.ComboBox
+	netSignalsGroup *walk.Composite
+	sigRoute        *walk.CheckBox
+	sigGateway      *walk.CheckBox
+	sigTCP          *walk.CheckBox
+	sigDNS          *walk.CheckBox
+	netTargets      *walk.LineEdit
 
 	config conf.Config
 }
@@ -636,7 +641,7 @@ func newReconnectSettingsDialog(owner walk.Form, tunnel *manager.Tunnel) (*recon
 	}); err != nil {
 		return nil, err
 	}
-	dlg.netCheck.SetToolTipText(l18n.Sprintf("Before recovering the tunnel, the service asks whether this machine has a network at all: the routing table, a ping to the gateway, a TCP connection to a public address and a DNS query, all of them without using the tunnel. While the machine is offline there is nothing to recover, and the attempts only waste lookups and burn through the escalation; the tunnel is rebuilt the moment the network returns. Stored as ReconnectNetCheck."))
+	dlg.netCheck.SetToolTipText(l18n.Sprintf("Before recovering the tunnel, the service asks whether this machine has a network at all: the routing table, a ping to the gateway, a TCP connection to a public address and a DNS query, all of them without using the tunnel. Which of them run is chosen with the checkboxes below. While the machine is offline there is nothing to recover, and the attempts only waste lookups and burn through the escalation; the tunnel is rebuilt the moment the network returns. Stored as ReconnectNetCheck."))
 	switch setting.netMode {
 	case reconnect.NetCheckOff:
 		dlg.netCheck.SetCurrentIndex(2)
@@ -661,6 +666,7 @@ func newReconnectSettingsDialog(owner walk.Form, tunnel *manager.Tunnel) (*recon
 	if err != nil {
 		return nil, err
 	}
+	dlg.netSignalsGroup = signals
 	layout.SetRange(signals, walk.Rectangle{1, row, 1, 1})
 	signalsLayout := walk.NewGridLayout()
 	signals.SetLayout(signalsLayout)
@@ -741,6 +747,10 @@ func newReconnectSettingsDialog(owner walk.Form, tunnel *manager.Tunnel) (*recon
 		dlg.sigTCP.SetChecked(true)
 		dlg.sigDNS.SetChecked(true)
 	}
+	// Editing the check-only controls while the check is off would look like
+	// it would do something, so they follow the dropdown instead.
+	dlg.netCheck.CurrentIndexChanged().Attach(dlg.updateNetControls)
+	dlg.updateNetControls()
 
 	buttons, err := walk.NewComposite(dlg)
 	if err != nil {
@@ -768,6 +778,16 @@ func newReconnectSettingsDialog(owner walk.Form, tunnel *manager.Tunnel) (*recon
 
 	disposables.Spare()
 	return dlg, nil
+}
+
+// updateNetControls enables the network-check-only controls exactly while the
+// check itself is on. Saving values they hold while it is off is still
+// allowed — they keep what the user entered — but the greyed-out state says
+// that nothing will act on them until the check is turned back on.
+func (dlg *reconnectSettingsDialog) updateNetControls() {
+	on := dlg.netCheck.CurrentIndex() != 2
+	dlg.netSignalsGroup.SetEnabled(on)
+	dlg.netTargets.SetEnabled(on)
 }
 
 func (dlg *reconnectSettingsDialog) onSave() {

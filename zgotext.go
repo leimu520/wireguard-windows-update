@@ -152,7 +152,7 @@ var messageKeyToIndex = map[string]int{
 	"Are you sure you would like to delete tunnel ‘%s’?":                                                                                                 145,
 	"Assessment:":          217,
 	"Automatic reconnect:": 201,
-	"Before recovering the tunnel, the service asks whether this machine has a network at all: the routing table, a ping to the gateway, a TCP connection to a public address and a DNS query, all of them without using the tunnel. While the machine is offline there is nothing to recover, and the attempts only waste lookups and burn through the escalation; the tunnel is rebuilt the moment the network returns. Stored as ReconnectNetCheck.": 271,
+	"Before recovering the tunnel, the service asks whether this machine has a network at all: the routing table, a ping to the gateway, a TCP connection to a public address and a DNS query, all of them without using the tunnel. Which of them run is chosen with the checkboxes below. While the machine is offline there is nothing to recover, and the attempts only waste lookups and burn through the escalation; the tunnel is rebuilt the moment the network returns. Stored as ReconnectNetCheck.": 271,
 	"Brackets must contain an IPv6 address": 22,
 	"Cancel":                                78,
 	"Check &targets:":                       278,
@@ -1724,17 +1724,17 @@ var enIndex = []uint32{ // 299 elements
 	0x00002143, 0x00002158, 0x000021ba, 0x000021c4,
 	0x00002233, 0x00002242, 0x00002263, 0x00002272,
 	0x00002282, 0x000022b5, 0x000022d9, 0x000022f1,
-	0x000024a3, 0x000024b3, 0x000024c2, 0x000024d0,
-	0x000024e0, 0x000024eb, 0x000025c6, 0x000025d6,
-	0x000026a5, 0x000026bc, 0x000026d2, 0x000026ec,
-	0x00002701, 0x0000271f, 0x0000273f, 0x00002782,
+	0x000024da, 0x000024ea, 0x000024f9, 0x00002507,
+	0x00002517, 0x00002522, 0x000025fd, 0x0000260d,
+	0x000026dc, 0x000026f3, 0x00002709, 0x00002723,
+	0x00002738, 0x00002756, 0x00002776, 0x000027b9,
 	// Entry 120 - 13F
-	0x000027a4, 0x000027d0, 0x000027dc, 0x000027ee,
-	0x000028aa, 0x000028c0, 0x00002968, 0x000029a1,
-	0x000029c2, 0x000029e2, 0x00002a04,
+	0x000027db, 0x00002807, 0x00002813, 0x00002825,
+	0x000028e1, 0x000028f7, 0x0000299f, 0x000029d8,
+	0x000029f9, 0x00002a19, 0x00002a3b,
 } // Size: 1220 bytes
 
-const enData string = "" + // Size: 10756 bytes
+const enData string = "" + // Size: 10811 bytes
 	"\x02Error\x04\x00\x01 \x07\x02Error:\x02(no argument): elevate and insta" +
 	"ll manager service\x02Usage: %[1]s [\x0a%[2]s]\x02Command Line Options" +
 	"\x02Unable to determine whether the process is running under WOW64: %[1]" +
@@ -1878,30 +1878,31 @@ const enData string = "" + // Size: 10756 bytes
 	" always keep trying\x02Before recovering the tunnel, the service asks wh" +
 	"ether this machine has a network at all: the routing table, a ping to th" +
 	"e gateway, a TCP connection to a public address and a DNS query, all of " +
-	"them without using the tunnel. While the machine is offline there is not" +
-	"hing to recover, and the attempts only waste lookups and burn through th" +
-	"e escalation; the tunnel is rebuilt the moment the network returns. Stor" +
-	"ed as ReconnectNetCheck.\x02Checks to &use:\x02&Routing table\x02&Gatewa" +
-	"y ping\x02TC&P connection\x02&DNS query\x02Which of the checks run when " +
-	"the network is tested: the routing table, a ping to the gateway, a TCP c" +
-	"onnection to a public address and a DNS query. At least one has to stay " +
-	"selected. Stored as ReconnectNetCheckSignals.\x02Check &targets:\x02Comm" +
-	"a-separated addresses the network check connects to, such as 223.5.5.5:4" +
-	"43, 1.1.1.1:443. A bare address means port 443. Leave it empty to use th" +
-	"e built-in set: %[1]s. Stored as ReconnectNetCheckTargets.\x02Invalid pr" +
-	"obe interval\x02Invalid probe timeout\x02Invalid failure threshold\x02In" +
-	"valid probe target\x02Invalid network check targets\x02Invalid network c" +
-	"heck selection\x02Select at least one check to run, or switch the networ" +
-	"k check off.\x02‘%[1]s’ is not a whole number\x02The value has to be bet" +
-	"ween %[1]d and %[2]d\x02Deactivated\x02&Reconnect status\x02Probe this t" +
-	"unnel from the inside and show what comes back: the current endpoint, ho" +
-	"w long ago the last handshake was, whether a probe answers and how long " +
-	"it takes. Refreshes on its own.\x02Reconnect &parameters\x02Turn automat" +
-	"ic reconnecting on or off for this tunnel, and change what is probed, ho" +
-	"w often, with what timeout, and after how many failures something is don" +
-	"e about it.\x02http2: Framer %[1]p: failed to decode just-written frame" +
-	"\x02http2: Framer %[1]p: wrote %[2]v\x02http2: Framer %[1]p: read %[2]v" +
-	"\x02http2: decoded hpack field %+[1]v"
+	"them without using the tunnel. Which of them run is chosen with the chec" +
+	"kboxes below. While the machine is offline there is nothing to recover, " +
+	"and the attempts only waste lookups and burn through the escalation; the" +
+	" tunnel is rebuilt the moment the network returns. Stored as ReconnectNe" +
+	"tCheck.\x02Checks to &use:\x02&Routing table\x02&Gateway ping\x02TC&P co" +
+	"nnection\x02&DNS query\x02Which of the checks run when the network is te" +
+	"sted: the routing table, a ping to the gateway, a TCP connection to a pu" +
+	"blic address and a DNS query. At least one has to stay selected. Stored " +
+	"as ReconnectNetCheckSignals.\x02Check &targets:\x02Comma-separated addre" +
+	"sses the network check connects to, such as 223.5.5.5:443, 1.1.1.1:443. " +
+	"A bare address means port 443. Leave it empty to use the built-in set: %" +
+	"[1]s. Stored as ReconnectNetCheckTargets.\x02Invalid probe interval\x02I" +
+	"nvalid probe timeout\x02Invalid failure threshold\x02Invalid probe targe" +
+	"t\x02Invalid network check targets\x02Invalid network check selection" +
+	"\x02Select at least one check to run, or switch the network check off." +
+	"\x02‘%[1]s’ is not a whole number\x02The value has to be between %[1]d a" +
+	"nd %[2]d\x02Deactivated\x02&Reconnect status\x02Probe this tunnel from t" +
+	"he inside and show what comes back: the current endpoint, how long ago t" +
+	"he last handshake was, whether a probe answers and how long it takes. Re" +
+	"freshes on its own.\x02Reconnect &parameters\x02Turn automatic reconnect" +
+	"ing on or off for this tunnel, and change what is probed, how often, wit" +
+	"h what timeout, and after how many failures something is done about it." +
+	"\x02http2: Framer %[1]p: failed to decode just-written frame\x02http2: F" +
+	"ramer %[1]p: wrote %[2]v\x02http2: Framer %[1]p: read %[2]v\x02http2: de" +
+	"coded hpack field %+[1]v"
 
 var es_ESIndex = []uint32{ // 299 elements
 	// Entry 0 - 1F
@@ -7288,17 +7289,17 @@ var zh_CNIndex = []uint32{ // 299 elements
 	0x00001d80, 0x00001d99, 0x00001deb, 0x00001dfe,
 	0x00001e65, 0x00001e78, 0x00001e9f, 0x00001eaa,
 	0x00001ebe, 0x00001efb, 0x00001f20, 0x00001f3c,
-	0x0000209b, 0x000020b5, 0x000020c3, 0x000020d4,
-	0x000020e3, 0x000020f2, 0x000021a3, 0x000021b7,
-	0x0000227d, 0x00002290, 0x000022a3, 0x000022b6,
-	0x000022c9, 0x000022e2, 0x000022f8, 0x0000233e,
+	0x000020bc, 0x000020d6, 0x000020e4, 0x000020f5,
+	0x00002104, 0x00002113, 0x000021c4, 0x000021d8,
+	0x0000229e, 0x000022b1, 0x000022c4, 0x000022d7,
+	0x000022ea, 0x00002303, 0x00002319, 0x0000235f,
 	// Entry 120 - 13F
-	0x00002356, 0x0000237d, 0x00002387, 0x0000239f,
-	0x00002438, 0x0000244a, 0x000024d2, 0x000024d2,
-	0x000024d2, 0x000024d2, 0x000024d2,
+	0x00002377, 0x0000239e, 0x000023a8, 0x000023c0,
+	0x00002459, 0x0000246b, 0x000024f3, 0x000024f3,
+	0x000024f3, 0x000024f3, 0x000024f3,
 } // Size: 1220 bytes
 
-const zh_CNData string = "" + // Size: 9426 bytes
+const zh_CNData string = "" + // Size: 9459 bytes
 	"\x02错误\x04\x00\x01 \x08\x02错误:\x02(无参数): 提升并安装管理服务\x02用法: %[1]s [\x0a%[2" +
 	"]s]\x02命令行选项\x02无法确定该进程是否在WOW64下运行: %[1]v\x02您必须在此计算机上使用原生版本的 WireGuard。" +
 	"\x02无法打开当前进程令牌: %[1]v\x02WireGuard 可能只能被内建的 %[1]s 小组中的成员使用。\x02WireGuard" +
@@ -7369,15 +7370,15 @@ const zh_CNData string = "" + // Size: 9426 bytes
 	"\x02可选。隧道被判定断开、恢复、或恢复失败时，向该地址推送一条文本消息。\x02探测方式 (&M):\x02HTTP 请求（任何响应都算通）" +
 	"\x02TCP 连接\x02网络检测(&N)：\x02开启，仅当所有检测都失败时才暂停（推荐）\x02开启，任一检测失败即暂停\x02关闭，始终" +
 	"尝试恢复\x02恢复隧道之前，服务会先确认本机到底有没有网络：读路由表、ping 网关、向公网地址发一次 TCP 连接、再查一次 DNS，全" +
-	"程不经过隧道。断网期间没有可恢复的东西，那些尝试只会白白消耗解析并把升级阶梯烧光；网络一回来就立刻重建隧道。存储为 ReconnectNet" +
-	"Check。\x02启用的检测项(&U)：\x02路由表(&R)\x02网关探测(&G)\x02TCP 连接(&P)\x02DNS 查询(&D)" +
-	"\x02网络检测运行时执行哪些检查：路由表、网关探测、到公共地址的 TCP 连接和 DNS 查询。至少要保留一项。存储为 ReconnectNe" +
-	"tCheckSignals。\x02检测目标(&T)：\x02网络检测要连接的地址，逗号分隔，例如 223.5.5.5:443, 1.1.1.1" +
-	":443；只写地址时按 443 端口处理。留空则使用内置目标：%[1]s。存储为 ReconnectNetCheckTargets。\x02探测" +
-	"间隔无效\x02探测超时无效\x02失败阈值无效\x02探测地址无效\x02网络检测目标无效\x02网络检测项无效\x02请至少选择一项要运" +
-	"行的检测，或将网络检测关闭。\x02「%[1]s」不是整数\x02取值必须在 %[1]d 到 %[2]d 之间\x02已断开\x02隧道检测" +
-	"状态 (&R)\x02从隧道内部探测这条隧道并显示结果: 当前对端地址、上次握手距今多久、探测是否有响应以及耗时。会自动刷新。\x02参数编" +
-	"辑 (&P)\x02打开或关闭这条隧道的自动重连，并设置探测什么、多久探一次、超时多久、连续失败多少次才动作。"
+	"程不经过隧道。运行哪几项在下方勾选。断网期间没有可恢复的东西，那些尝试只会白白消耗解析并把升级阶梯烧光；网络一回来就立刻重建隧道。存储为 R" +
+	"econnectNetCheck。\x02启用的检测项(&U)：\x02路由表(&R)\x02网关探测(&G)\x02TCP 连接(&P)" +
+	"\x02DNS 查询(&D)\x02网络检测运行时执行哪些检查：路由表、网关探测、到公共地址的 TCP 连接和 DNS 查询。至少要保留一项。存" +
+	"储为 ReconnectNetCheckSignals。\x02检测目标(&T)：\x02网络检测要连接的地址，逗号分隔，例如 223.5." +
+	"5.5:443, 1.1.1.1:443；只写地址时按 443 端口处理。留空则使用内置目标：%[1]s。存储为 ReconnectNetChe" +
+	"ckTargets。\x02探测间隔无效\x02探测超时无效\x02失败阈值无效\x02探测地址无效\x02网络检测目标无效\x02网络检测项无" +
+	"效\x02请至少选择一项要运行的检测，或将网络检测关闭。\x02「%[1]s」不是整数\x02取值必须在 %[1]d 到 %[2]d 之间" +
+	"\x02已断开\x02隧道检测状态 (&R)\x02从隧道内部探测这条隧道并显示结果: 当前对端地址、上次握手距今多久、探测是否有响应以及耗时。" +
+	"会自动刷新。\x02参数编辑 (&P)\x02打开或关闭这条隧道的自动重连，并设置探测什么、多久探一次、超时多久、连续失败多少次才动作。"
 
 var zh_TWIndex = []uint32{ // 299 elements
 	// Entry 0 - 1F
@@ -7514,4 +7515,4 @@ const zh_TWData string = "" + // Size: 4601 bytes
 	"2[1]f\u00a0KiB\x02%.2[1]f\u00a0MiB\x02%.2[1]f\u00a0GiB\x02%.2[1]f\u00a0T" +
 	"iB\x02、\x02 \x02狀態\x02[狀態] %[1]s\x02%[1]s： %[2]q\x02MTU"
 
-	// Total table size 329505 bytes (321KiB); checksum: A88474B4
+	// Total table size 329593 bytes (321KiB); checksum: 6BAF114B
