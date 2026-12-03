@@ -13,8 +13,10 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unsafe"
 
 	"github.com/lxn/walk"
+	"github.com/lxn/win"
 
 	"golang.zx2c4.com/wireguard/windows/conf"
 	"golang.zx2c4.com/wireguard/windows/l18n"
@@ -83,7 +85,10 @@ func newDiagnosticsDialog(owner walk.Form, tunnelName string) (*diagnosticsDialo
 	dlg.SetLayout(walk.NewVBoxLayout())
 	dlg.SetMinMaxSize(walk.Size{680, 460}, walk.Size{0, 0})
 
-	if dlg.view, err = walk.NewTextEdit(dlg); err != nil {
+	// The vertical scrollbar is not part of the default walk TextEdit style;
+	// without it a long log can only be scrolled with the wheel, with no
+	// affordance and no position indicator.
+	if dlg.view, err = walk.NewTextEditWithStyle(dlg, win.WS_VSCROLL); err != nil {
 		return nil, err
 	}
 	dlg.view.SetReadOnly(true)
@@ -91,6 +96,19 @@ func newDiagnosticsDialog(owner walk.Form, tunnelName string) (*diagnosticsDialo
 	if font, err := walk.NewFont("Consolas", 9, 0); err == nil {
 		dlg.view.SetFont(font)
 	}
+	// The EDIT control asks the dialog manager to select its whole contents
+	// whenever it receives focus (WM_GETDLGCODE returns DLGC_HASSETSEL), which
+	// reads as a wall of blue on a log viewer that just opened. Collapse the
+	// selection and keep the caret at the end, where the newest lines are.
+	// Deliberate selections are untouched: FocusedChanged does not fire while
+	// the user drags, and Ctrl+A never changes focus.
+	dlg.view.FocusedChanged().Attach(func() {
+		if h := dlg.view.Handle(); h != 0 && win.GetFocus() == h {
+			end := dlg.view.TextLength()
+			dlg.view.SetTextSelection(end, end)
+			dlg.view.ScrollToCaret()
+		}
+	})
 
 	if dlg.status, err = walk.NewTextLabel(dlg); err != nil {
 		return nil, err
@@ -173,7 +191,7 @@ func (dlg *diagnosticsDialog) reload() {
 		return
 	}
 	dlg.Synchronize(func() {
-		if dlg.closing() || !dlg.Visible() {
+		if dlg.closing() {
 			return
 		}
 		switch {
@@ -187,12 +205,27 @@ func (dlg *diagnosticsDialog) reload() {
 			return
 		}
 		// Only touch the text when it changed, so that the caret and the scroll
-		// position survive the refresh.
+		// position survive the refresh. When it did change, follow the newest
+		// lines while the user is looking at the bottom anyway; once they have
+		// scrolled up to read history, restore their position instead.
 		if dlg.view.Text() != text {
+			var si win.SCROLLINFO
+			si.CbSize = uint32(unsafe.Sizeof(si))
+			si.FMask = win.SIF_ALL
+			follow := true
+			var pos int32
+			if win.GetScrollInfo(dlg.view.Handle(), win.SB_VERT, &si) && si.NMax > 0 && si.NPage > 0 {
+				pos = si.NPos
+				follow = int(si.NPos)+int(si.NPage) >= int(si.NMax)
+			}
 			dlg.view.SetText(text)
-			end := dlg.view.TextLength()
-			dlg.view.SetTextSelection(end, end)
-			dlg.view.ScrollToCaret()
+			if follow {
+				end := dlg.view.TextLength()
+				dlg.view.SetTextSelection(end, end)
+				dlg.view.ScrollToCaret()
+			} else {
+				dlg.view.SendMessage(win.WM_VSCROLL, uintptr(win.SB_THUMBPOSITION)|uintptr(pos)<<16, 0)
+			}
 		}
 		if statErr == nil {
 			dlg.status.SetText(fmt.Sprintf("%s   •   %s   •   %s",
