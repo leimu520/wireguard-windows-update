@@ -64,6 +64,7 @@ type peerView struct {
 	persistentKeepalive *labelTextLine
 	latestHandshake     *labelTextLine
 	transfer            *labelTextLine
+	selfHeal            *labelTextLine
 	lines               []widgetsLine
 }
 
@@ -346,6 +347,7 @@ func newPeerView(parent walk.Container) (*peerView, error) {
 		{l18n.Sprintf("Persistent keepalive:"), &pv.persistentKeepalive},
 		{l18n.Sprintf("Latest handshake:"), &pv.latestHandshake},
 		{l18n.Sprintf("Transfer:"), &pv.transfer},
+		{l18n.Sprintf("Tunnel self-heal:"), &pv.selfHeal},
 	}
 	var err error
 	if pv.lines, err = createLabelTextLines(items, parent, nil); err != nil {
@@ -448,7 +450,7 @@ func (pv *peerView) widgetsLines() []widgetsLine {
 	return pv.lines
 }
 
-func (pv *peerView) apply(c *conf.Peer) {
+func (pv *peerView) apply(c *conf.Peer, iface *conf.Interface) {
 	if IsAdmin {
 		pv.publicKey.show(c.PublicKey.String())
 	} else {
@@ -493,6 +495,15 @@ func (pv *peerView) apply(c *conf.Peer) {
 		pv.transfer.show(l18n.Sprintf("%s received, %s sent", c.RxBytes.String(), c.TxBytes.String()))
 	} else {
 		pv.transfer.hide()
+	}
+
+	// Self-healing is an [Interface]-level setting shown here so that the
+	// user can tell, at a glance on the very block that lists the peer it
+	// watches over, whether a dead endpoint is going to be chased or not.
+	if iface.AutoReconnectOff {
+		pv.selfHeal.show(l18n.Sprintf("self-heal off"))
+	} else {
+		pv.selfHeal.show(l18n.Sprintf("self-heal on"))
 	}
 }
 
@@ -705,7 +716,7 @@ func (cv *ConfView) setTunnel(tunnel *manager.Tunnel, config *conf.Config, state
 				delete(cv.peers, *k)
 				cv.peers[peer.PublicKey] = pv
 			}
-			pv.apply(&peer)
+			pv.apply(&peer, &config.Interface)
 			inverse[pv] = false
 		} else {
 			group, err := newPaddedGroupGrid(cv)
@@ -718,7 +729,7 @@ func (cv *ConfView) setTunnel(tunnel *manager.Tunnel, config *conf.Config, state
 				group.Dispose()
 				continue
 			}
-			pv.apply(&peer)
+			pv.apply(&peer, &config.Interface)
 			cv.peers[peer.PublicKey] = pv
 		}
 	}

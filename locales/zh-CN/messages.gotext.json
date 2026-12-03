@@ -742,6 +742,11 @@
             "translation": "流量:"
         },
         {
+            "id": "Tunnel self-heal:",
+            "message": "Tunnel self-heal:",
+            "translation": "隧道自愈："
+        },
+        {
             "id": "pre-up",
             "message": "pre-up",
             "translation": "连接前"
@@ -798,6 +803,16 @@
                     "expr": "c.TxBytes.String()"
                 }
             ]
+        },
+        {
+            "id": "self-heal off",
+            "message": "self-heal off",
+            "translation": "已关闭"
+        },
+        {
+            "id": "self-heal on",
+            "message": "self-heal on",
+            "translation": "已开启"
         },
         {
             "id": "Failed to determine tunnel state",
@@ -1682,14 +1697,14 @@
             "translation": "网络检测运行时执行哪些检查：路由表、网关探测、到公共地址的 TCP 连接和 DNS 查询。至少要保留一项。存储为 ReconnectNetCheckSignals。"
         },
         {
-            "id": "Check \u0026targets:",
-            "message": "Check \u0026targets:",
-            "translation": "检测目标(\u0026T)："
+            "id": "TCP check \u0026targets:",
+            "message": "TCP check \u0026targets:",
+            "translation": "TCP 检测目标(\u0026T)："
         },
         {
-            "id": "Comma-separated addresses the network check connects to, such as 223.5.5.5:443, 1.1.1.1:443. A bare address means port 443. Leave it empty to use the built-in set: {DefaultNetCheckTargets__}. Stored as ReconnectNetCheckTargets.",
-            "message": "Comma-separated addresses the network check connects to, such as 223.5.5.5:443, 1.1.1.1:443. A bare address means port 443. Leave it empty to use the built-in set: {DefaultNetCheckTargets__}. Stored as ReconnectNetCheckTargets.",
-            "translation": "网络检测要连接的地址，逗号分隔，例如 223.5.5.5:443, 1.1.1.1:443；只写地址时按 443 端口处理。留空则使用内置目标：{DefaultNetCheckTargets__}。存储为 ReconnectNetCheckTargets。",
+            "id": "Addresses for the TCP connection check only, comma-separated, such as 223.5.5.5:443, 1.1.1.1:443. A bare address means port 443. Leave it empty to use the built-in set: {DefaultNetCheckTargets__}. The other checks need no addresses here: the routing table and the gateway come from your network adapters and the DNS check uses its own built-in resolvers. All checks run at the same time, so there is no order to pick. Stored as ReconnectNetCheckTargets.",
+            "message": "Addresses for the TCP connection check only, comma-separated, such as 223.5.5.5:443, 1.1.1.1:443. A bare address means port 443. Leave it empty to use the built-in set: {DefaultNetCheckTargets__}. The other checks need no addresses here: the routing table and the gateway come from your network adapters and the DNS check uses its own built-in resolvers. All checks run at the same time, so there is no order to pick. Stored as ReconnectNetCheckTargets.",
+            "translation": "只用于 TCP 连接检测的地址，逗号分隔，例如 223.5.5.5:443, 1.1.1.1:443；只写地址时按 443 端口处理。留空则使用内置目标：{DefaultNetCheckTargets__}。其余检测项无需在此填地址：路由表和网关来自你的网卡，DNS 检测使用内置公共服务器。各检测项同时进行，不存在先后顺序。存储为 ReconnectNetCheckTargets。",
             "placeholders": [
                 {
                     "id": "DefaultNetCheckTargets__",

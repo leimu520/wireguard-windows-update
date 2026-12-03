@@ -697,7 +697,7 @@ func newReconnectSettingsDialog(owner walk.Form, tunnel *manager.Tunnel) (*recon
 		return nil, err
 	}
 	targetsLabel.SetTextAlignment(walk.AlignHFarVCenter)
-	targetsLabel.SetText(l18n.Sprintf("Check &targets:"))
+	targetsLabel.SetText(l18n.Sprintf("TCP check &targets:"))
 	layout.SetRange(targetsLabel, walk.Rectangle{0, row, 1, 1})
 
 	if dlg.netTargets, err = walk.NewLineEdit(dlg); err != nil {
@@ -707,8 +707,12 @@ func newReconnectSettingsDialog(owner walk.Form, tunnel *manager.Tunnel) (*recon
 	// The built-in set is spelled out rather than just mentioned, so that the
 	// user can see what leaving the field empty actually buys them. It is
 	// spelled out from the constant itself, so the hint and the behaviour can
-	// never drift apart.
-	dlg.netTargets.SetToolTipText(l18n.Sprintf("Comma-separated addresses the network check connects to, such as 223.5.5.5:443, 1.1.1.1:443. A bare address means port 443. Leave it empty to use the built-in set: %s. Stored as ReconnectNetCheckTargets.",
+	// never drift apart. The wording also says which checks need targets at
+	// all: exactly one of the four, the TCP connection. The other three take
+	// nothing from this dialog — the routing table and the gateway come from
+	// the system, and the DNS query has its own built-in resolver set — and
+	// the checks all run at once, so there is no ordering to choose.
+	dlg.netTargets.SetToolTipText(l18n.Sprintf("Addresses for the TCP connection check only, comma-separated, such as 223.5.5.5:443, 1.1.1.1:443. A bare address means port 443. Leave it empty to use the built-in set: %s. The other checks need no addresses here: the routing table and the gateway come from your network adapters and the DNS check uses its own built-in resolvers. All checks run at the same time, so there is no order to pick. Stored as ReconnectNetCheckTargets.",
 		strings.Join(reconnect.DefaultNetCheckTargets, ", ")))
 	row++
 
