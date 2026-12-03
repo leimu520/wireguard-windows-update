@@ -113,7 +113,7 @@ func newLabelStatusLine(parent walk.Container) (*labelStatusLine, error) {
 	}
 	disposables.Add(lsl.label)
 	lsl.label.SetText(l18n.Sprintf("Status:"))
-	lsl.label.SetTextAlignment(walk.AlignHFarVNear)
+	lsl.label.SetTextAlignment(walk.AlignHNearVNear)
 
 	if lsl.statusComposite, err = walk.NewComposite(parent); err != nil {
 		return nil, err
@@ -191,7 +191,7 @@ func newLabelTextLine(fieldName string, parent walk.Container) (*labelTextLine, 
 	}
 	disposables.Add(lt.label)
 	lt.label.SetText(fieldName)
-	lt.label.SetTextAlignment(walk.AlignHFarVNear)
+	lt.label.SetTextAlignment(walk.AlignHNearVNear)
 	lt.label.SetVisible(false)
 
 	if lt.text, err = walk.NewTextEdit(parent); err != nil {

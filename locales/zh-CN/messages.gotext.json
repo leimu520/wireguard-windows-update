@@ -659,7 +659,7 @@
         {
             "id": "♥ \u0026Donate!",
             "message": "♥ \u0026Donate!",
-            "translation": "♥ 捐助! (\u0026D)"
+            "translation": "♥ 捐助!"
         },
         {
             "id": "Status:",
@@ -669,12 +669,12 @@
         {
             "id": "\u0026Deactivate",
             "message": "\u0026Deactivate",
-            "translation": "断开 (\u0026D)"
+            "translation": "断开"
         },
         {
             "id": "\u0026Activate",
             "message": "\u0026Activate",
-            "translation": "连接 (\u0026A)"
+            "translation": "连接"
         },
         {
             "id": "Public key:",
@@ -882,17 +882,17 @@
         {
             "id": "Show \u0026in folder",
             "message": "Show \u0026in folder",
-            "translation": "在文件夹中显示(\u0026I)"
+            "translation": "在文件夹中显示"
         },
         {
             "id": "\u0026Refresh",
             "message": "\u0026Refresh",
-            "translation": "刷新(\u0026R)"
+            "translation": "刷新"
         },
         {
             "id": "\u0026Copy all",
             "message": "\u0026Copy all",
-            "translation": "复制全部(\u0026C)"
+            "translation": "复制全部"
         },
         {
             "id": "There is no log file yet. The tunnel service creates it when the tunnel starts.",
@@ -932,12 +932,12 @@
         {
             "id": "\u0026Name:",
             "message": "\u0026Name:",
-            "translation": "名称 (\u0026N):"
+            "translation": "名称:"
         },
         {
             "id": "\u0026Public key:",
             "message": "\u0026Public key:",
-            "translation": "公钥 (\u0026P):"
+            "translation": "公钥:"
         },
         {
             "id": "(unknown)",
@@ -947,7 +947,7 @@
         {
             "id": "\u0026Block untunneled traffic (kill-switch)",
             "message": "\u0026Block untunneled traffic (kill-switch)",
-            "translation": "拦截未经隧道的流量 (kill-switch) (\u0026B)"
+            "translation": "拦截未经隧道的流量 (kill-switch)"
         },
         {
             "id": "When a configuration has exactly one peer, and that peer has an allowed IPs containing at least one of 0.0.0.0/0 or ::/0, and the interface does not have table off, then the tunnel service engages a firewall ruleset to block all traffic that is neither to nor from the tunnel interface or is to the wrong DNS server, with special exceptions for DHCP and NDP.",
@@ -957,7 +957,7 @@
         {
             "id": "\u0026Save",
             "message": "\u0026Save",
-            "translation": "保存 (\u0026S)"
+            "translation": "保存"
         },
         {
             "id": "Cancel",
@@ -967,7 +967,7 @@
         {
             "id": "\u0026Configuration:",
             "message": "\u0026Configuration:",
-            "translation": "配置 (\u0026C):"
+            "translation": "配置:"
         },
         {
             "id": "Invalid name",
@@ -1077,17 +1077,17 @@
         {
             "id": "\u0026Copy",
             "message": "\u0026Copy",
-            "translation": "复制 (\u0026C)"
+            "translation": "复制"
         },
         {
             "id": "Select \u0026all",
             "message": "Select \u0026all",
-            "translation": "全选 (\u0026A)"
+            "translation": "全选"
         },
         {
             "id": "\u0026Save to file…",
             "message": "\u0026Save to file…",
-            "translation": "导出… (\u0026S)"
+            "translation": "导出…"
         },
         {
             "id": "Time",
@@ -1112,7 +1112,7 @@
         {
             "id": "\u0026About WireGuard…",
             "message": "\u0026About WireGuard…",
-            "translation": "关于 WireGuard… (\u0026A)"
+            "translation": "关于 WireGuard…"
         },
         {
             "id": "Tunnel Error",
@@ -1282,7 +1282,7 @@
         {
             "id": "\u0026View log",
             "message": "\u0026View log",
-            "translation": "查看日志(\u0026L)"
+            "translation": "查看日志"
         },
         {
             "id": "Shows this feature's own log for this tunnel: what the watchdog decided and why, with the state of the machine's network at each decision. It is written beside the shared log but kept separate from it, so a long outage can still be explained afterwards.",
@@ -1292,7 +1292,7 @@
         {
             "id": "\u0026Probe now",
             "message": "\u0026Probe now",
-            "translation": "立即探测 (\u0026P)"
+            "translation": "立即探测"
         },
         {
             "id": "disabled",
@@ -1539,7 +1539,7 @@
         {
             "id": "\u0026Reconnect automatically if the endpoint address changes",
             "message": "\u0026Reconnect automatically if the endpoint address changes",
-            "translation": "对端地址变化时自动重连 (\u0026R)"
+            "translation": "对端地址变化时自动重连"
         },
         {
             "id": "Applies to this tunnel only, and is stored in its configuration as AutoReconnect. The tunnel service reads it, so changing it restarts the tunnel.",
@@ -1549,7 +1549,7 @@
         {
             "id": "Probe \u0026target:",
             "message": "Probe \u0026target:",
-            "translation": "探测地址 (\u0026T):"
+            "translation": "探测地址:"
         },
         {
             "id": "Something inside the tunnel that answers, such as 10.122.10.1:80, optionally with a path for the HTTP method, such as 10.122.10.1:80/healthz. Leave it empty to judge the tunnel by handshake age instead.",
@@ -1559,7 +1559,7 @@
         {
             "id": "Probe \u0026interval (seconds):",
             "message": "Probe \u0026interval (seconds):",
-            "translation": "探测间隔（秒）(\u0026I):"
+            "translation": "探测间隔（秒）:"
         },
         {
             "id": "How often the tunnel service probes. Empty means {Seconds}.",
@@ -1579,7 +1579,7 @@
         {
             "id": "Probe \u0026timeout (seconds):",
             "message": "Probe \u0026timeout (seconds):",
-            "translation": "探测超时（秒）(\u0026O):"
+            "translation": "探测超时（秒）:"
         },
         {
             "id": "How long a single probe may take before it counts as a failure. Empty means {Seconds}; it is capped at the interval.",
@@ -1599,7 +1599,7 @@
         {
             "id": "Failures \u0026tolerated:",
             "message": "Failures \u0026tolerated:",
-            "translation": "容忍失败次数 (\u0026F):"
+            "translation": "容忍失败次数:"
         },
         {
             "id": "How many probes in a row may fail before the service re-resolves the endpoint. Empty means {DefaultThreshold}.",
@@ -1619,7 +1619,7 @@
         {
             "id": "\u0026Webhook:",
             "message": "\u0026Webhook:",
-            "translation": "告警地址 (\u0026W):"
+            "translation": "告警地址:"
         },
         {
             "id": "Optional URL that receives a text message whenever the tunnel is declared down, recovers, or fails to recover.",
@@ -1629,7 +1629,7 @@
         {
             "id": "Probe \u0026method:",
             "message": "Probe \u0026method:",
-            "translation": "探测方式 (\u0026M):"
+            "translation": "探测方式:"
         },
         {
             "id": "HTTP request (any answer counts)",
@@ -1644,7 +1644,7 @@
         {
             "id": "\u0026Network check:",
             "message": "\u0026Network check:",
-            "translation": "网络检测(\u0026N)："
+            "translation": "网络检测："
         },
         {
             "id": "On, only stop when every check fails (recommended)",
@@ -1669,27 +1669,27 @@
         {
             "id": "Checks to \u0026use:",
             "message": "Checks to \u0026use:",
-            "translation": "启用的检测项(\u0026U)："
+            "translation": "启用的检测项："
         },
         {
             "id": "\u0026Routing table",
             "message": "\u0026Routing table",
-            "translation": "路由表(\u0026R)"
+            "translation": "路由表"
         },
         {
             "id": "\u0026Gateway ping",
             "message": "\u0026Gateway ping",
-            "translation": "网关探测(\u0026G)"
+            "translation": "网关探测"
         },
         {
             "id": "TC\u0026P connection",
             "message": "TC\u0026P connection",
-            "translation": "TCP 连接(\u0026P)"
+            "translation": "TCP 连接"
         },
         {
             "id": "\u0026DNS query",
             "message": "\u0026DNS query",
-            "translation": "DNS 查询(\u0026D)"
+            "translation": "DNS 查询"
         },
         {
             "id": "Which of the checks run when the network is tested: the routing table, a ping to the gateway, a TCP connection to a public address and a DNS query. At least one has to stay selected. Stored as ReconnectNetCheckSignals.",
@@ -1699,7 +1699,7 @@
         {
             "id": "TCP check \u0026targets:",
             "message": "TCP check \u0026targets:",
-            "translation": "TCP 检测目标(\u0026T)："
+            "translation": "TCP 检测目标："
         },
         {
             "id": "Addresses for the TCP connection check only, comma-separated, such as 223.5.5.5:443, 1.1.1.1:443. A bare address means port 443. Leave it empty to use the built-in set: {DefaultNetCheckTargets__}. The other checks need no addresses here: the routing table and the gateway come from your network adapters and the DNS check uses its own built-in resolvers. All checks run at the same time, so there is no order to pick. Stored as ReconnectNetCheckTargets.",
@@ -1807,22 +1807,22 @@
         {
             "id": "\u0026Manage tunnels…",
             "message": "\u0026Manage tunnels…",
-            "translation": "管理隧道… (\u0026M)"
+            "translation": "管理隧道…"
         },
         {
             "id": "\u0026Import tunnel(s) from file…",
             "message": "\u0026Import tunnel(s) from file…",
-            "translation": "从文件导入隧道… (\u0026I)"
+            "translation": "从文件导入隧道…"
         },
         {
             "id": "E\u0026xit",
             "message": "E\u0026xit",
-            "translation": "退出 (\u0026E)"
+            "translation": "退出"
         },
         {
             "id": "\u0026Tunnels",
             "message": "\u0026Tunnels",
-            "translation": "隧道 (\u0026T)"
+            "translation": "隧道"
         },
         {
             "id": "WireGuard Activated",
@@ -1922,7 +1922,7 @@
         {
             "id": "\u0026Reconnect status",
             "message": "\u0026Reconnect status",
-            "translation": "隧道检测状态 (\u0026R)"
+            "translation": "隧道检测状态"
         },
         {
             "id": "Probe this tunnel from the inside and show what comes back: the current endpoint, how long ago the last handshake was, whether a probe answers and how long it takes. Refreshes on its own.",
@@ -1932,7 +1932,7 @@
         {
             "id": "Reconnect \u0026parameters",
             "message": "Reconnect \u0026parameters",
-            "translation": "参数编辑 (\u0026P)"
+            "translation": "参数编辑"
         },
         {
             "id": "Turn automatic reconnecting on or off for this tunnel, and change what is probed, how often, with what timeout, and after how many failures something is done about it.",
@@ -1942,12 +1942,12 @@
         {
             "id": "\u0026Edit",
             "message": "\u0026Edit",
-            "translation": "编辑 (\u0026E)"
+            "translation": "编辑"
         },
         {
             "id": "Add \u0026empty tunnel…",
             "message": "Add \u0026empty tunnel…",
-            "translation": "新建空隧道… (\u0026E)"
+            "translation": "新建空隧道…"
         },
         {
             "id": "Add Tunnel",
@@ -1967,22 +1967,22 @@
         {
             "id": "\u0026Toggle",
             "message": "\u0026Toggle",
-            "translation": "切换连接状态 (\u0026T)"
+            "translation": "切换连接状态"
         },
         {
             "id": "Export all tunnels to \u0026zip…",
             "message": "Export all tunnels to \u0026zip…",
-            "translation": "导出所有隧道 (ZIP 压缩包)… (\u0026Z)"
+            "translation": "导出所有隧道 (ZIP 压缩包)…"
         },
         {
             "id": "Edit \u0026selected tunnel…",
             "message": "Edit \u0026selected tunnel…",
-            "translation": "编辑所选隧道… (\u0026E)"
+            "translation": "编辑所选隧道…"
         },
         {
             "id": "\u0026Remove selected tunnel(s)",
             "message": "\u0026Remove selected tunnel(s)",
-            "translation": "删除所选隧道 (\u0026R)"
+            "translation": "删除所选隧道"
         },
         {
             "id": "no configuration files were found",

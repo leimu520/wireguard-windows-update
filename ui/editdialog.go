@@ -88,7 +88,7 @@ func newEditDialog(owner walk.Form, tunnel *manager.Tunnel) (*EditDialog, error)
 		return nil, err
 	}
 	layout.SetRange(nameLabel, walk.Rectangle{0, 0, 1, 1})
-	nameLabel.SetTextAlignment(walk.AlignHFarVCenter)
+	nameLabel.SetTextAlignment(walk.AlignHNearVCenter)
 	nameLabel.SetText(l18n.Sprintf("&Name:"))
 
 	if dlg.nameEdit, err = walk.NewLineEdit(dlg); err != nil {
@@ -102,7 +102,7 @@ func newEditDialog(owner walk.Form, tunnel *manager.Tunnel) (*EditDialog, error)
 		return nil, err
 	}
 	layout.SetRange(pubkeyLabel, walk.Rectangle{0, 1, 1, 1})
-	pubkeyLabel.SetTextAlignment(walk.AlignHFarVCenter)
+	pubkeyLabel.SetTextAlignment(walk.AlignHNearVCenter)
 	pubkeyLabel.SetText(l18n.Sprintf("&Public key:"))
 
 	if dlg.pubkeyEdit, err = walk.NewLineEdit(dlg); err != nil {
