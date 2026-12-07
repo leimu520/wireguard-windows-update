@@ -64,6 +64,14 @@ for required in "$ROOT/$PLATFORM/wireguard.exe" "$ROOT/$PLATFORM/wg.exe" "$ROOT/
 	fi
 done
 
+# A package is only as new as the executable it swallowed, and the easiest way
+# to publish a stale one is to keep an older dist/*.msi around and hand it out
+# instead of the freshly built file. Everything in dist/ is rebuilt below, and
+# the timestamp is asserted afterwards, so a package that predates the
+# executable cannot survive in there.
+rm -f dist/*.msi
+echo "[+] packing $PLATFORM/wireguard.exe: $(stat -c %s "$ROOT/$PLATFORM/wireguard.exe") bytes, sha256 $(sha256sum "$ROOT/$PLATFORM/wireguard.exe" | cut -d' ' -f1)"
+
 if [ ! -d "$WIX_DIR" ]; then
 	echo "[+] fetching the WiX toolset"
 	mkdir -p "$INSTALLER_DIR/.deps"
@@ -115,6 +123,11 @@ echo "[+] running candle"
 MSI="dist/wireguard-$PLATFORM-$VERSION.msi"
 echo "[+] running light"
 "$LIGHT" -nologo -spdb -sice:ICE39 -sice:ICE61 -sice:ICE03 -out "$MSI" "$PLATFORM/wireguard.wixobj"
+
+if [ ! "$MSI" -nt "$ROOT/$PLATFORM/wireguard.exe" ]; then
+	echo "error: $MSI is not newer than the executable it is supposed to contain" >&2
+	exit 1
+fi
 
 echo "[+] done: $INSTALLER_DIR/$MSI"
 ls -l "$MSI"

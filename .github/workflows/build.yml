@@ -13,7 +13,14 @@ jobs:
     name: windows amd64
     runs-on: windows-latest
     steps:
+      # The build counter that goes into the exe's fourth file version field is
+      # git rev-list --count HEAD, which is only monotonic if the checkout has
+      # the whole history rather than the single commit a shallow clone brings.
+      # Without it the counter collapses to 1 on every run and a package can
+      # never overwrite the previous one.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -45,19 +52,37 @@ jobs:
       # user's machine rather than here. Administrative install unpacks it
       # without registering anything, which is enough to prove it is readable
       # and that the executable inside is the one we just built.
-      - name: Verify the MSI opens and carries the executable
+      #
+      # "Is the one we just built" has to be checked, not assumed: a stale
+      # package in installer/dist ships the previous executable, and the fourth
+      # file version field has to be non-zero, because Windows Installer will
+      # not overwrite the stock wireguard.exe of the same release otherwise.
+      - name: Verify the MSI opens and carries this executable
         shell: pwsh
         run: |
           $msi = Get-ChildItem installer/dist/*.msi | Select-Object -First 1
           if (-not $msi) { throw "no MSI was produced" }
+          if ($msi.Length -eq 0) { throw "the MSI is empty" }
           Write-Output ("checking " + $msi.Name + " (" + $msi.Length + " bytes)")
+
+          $built = (Get-Item amd64/wireguard.exe)
+          $builtHash = (Get-FileHash $built.FullName).Hash
+          $builtVersion = $built.VersionInfo.FileVersionRaw
+          Write-Output ("source wireguard.exe: " + $built.Length + " bytes, sha256 " + $builtHash + ", file version " + $builtVersion)
+          if ($msi.LastWriteTime -lt $built.LastWriteTime) { throw "the MSI is older than the executable it should contain" }
+          if ($builtVersion.Revision -le 0) { throw "the executable has no build counter in its file version, so the MSI cannot replace a stock 1.1.1" }
+
           $extract = Join-Path $env:RUNNER_TEMP 'msi-extract'
           & msiexec.exe /a "$($msi.FullName)" /qn TARGETDIR="$extract"
           Start-Sleep -Seconds 8
           $exe = Join-Path $extract 'WireGuard\wireguard.exe'
           if (-not (Test-Path $exe)) { throw "the MSI did not unpack a wireguard.exe" }
-          Write-Output ("wireguard.exe inside the MSI: " + (Get-Item $exe).Length + " bytes")
-          Write-Output ("sha256: " + (Get-FileHash $exe).Hash)
+          $packedHash = (Get-FileHash $exe).Hash
+          $packedVersion = (Get-Item $exe).VersionInfo.FileVersionRaw
+          Write-Output ("wireguard.exe inside the MSI: " + (Get-Item $exe).Length + " bytes, sha256 " + $packedHash + ", file version " + $packedVersion)
+          if ($packedHash -ne $builtHash) { throw "the MSI carries a different wireguard.exe than the build produced" }
+          if ($packedVersion.Revision -le 0) { throw "the packaged executable lost its build counter" }
+
           $wg = Join-Path $extract 'WireGuard\wg.exe'
           if (-not (Test-Path $wg)) { throw "the MSI did not unpack a wg.exe" }
           Write-Output ("wg.exe inside the MSI: " + (Get-Item $wg).Length + " bytes")

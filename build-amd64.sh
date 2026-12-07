@@ -224,7 +224,26 @@ export GOPATH="$ROOT\\.deps\\gopath"
 export GOCACHE="$ROOT\\.deps\\gocache"
 
 VERSION="$(sed -n 's/^\s*Number\s*=\s*"\([0-9.]\+\)"$/\1/p' version/version.go)"
-echo "[+] version $VERSION"
+
+# Both the Windows PE loader and Windows Installer order file versions
+# numerically and only overwrite a file when the version in the package is
+# strictly higher than the one already on disk ("Highest Version Wins" in the
+# MSI file versioning rules). Upstream raises Number for every release, so its
+# packages always carry a newer file. This fork stays on 1.1.1, which is exactly
+# the version the stock installer writes, so a package built here would leave
+# the stock wireguard.exe untouched: the services get re-registered against the
+# old binary and the new features simply do not appear. The fourth field is the
+# build counter, which makes every build of this fork strictly newer than the
+# stock 1.1.1.0 and than any earlier build of the fork.
+#
+# git rev-list --count is monotonic across the history, but it needs the whole
+# history rather than the single commit a shallow CI checkout starts with, so
+# the workflow asks for fetch-depth: 0.
+BUILD="$(git rev-list --count HEAD 2>/dev/null || echo 0)"
+case "$BUILD" in
+	''|*[!0-9]*) BUILD=0 ;;
+esac
+echo "[+] version $VERSION, build $BUILD"
 
 if [ -n "$DEPS_ONLY" ]; then
 	echo "[+] pre-populating the module cache"
@@ -247,10 +266,11 @@ if [ -z "$NO_RESOURCES" ]; then
 		echo "error: $WINDRES not found, cannot assemble the resource section" >&2
 		exit 1
 	fi
-	VERSION_ARRAY="$(echo "$VERSION" | awk -F. '{printf "%s,%s,%s,%s", $1?$1:0, $2?$2:0, $3?$3:0, $4?$4:0}')"
-	echo "[+] assembling resources (version $VERSION_ARRAY)"
+	VERSION_ARRAY="$(echo "$VERSION" | awk -F. -v build="$BUILD" '{printf "%s,%s,%s,%s", $1?$1:0, $2?$2:0, $3?$3:0, build}')"
+	echo "[+] assembling resources (file version $VERSION.$BUILD as $VERSION_ARRAY, product version $VERSION)"
 	"$WINDRES" -I ".deps/wireguard-nt/bin/amd64" \
 		-DWIREGUARD_VERSION_ARRAY="$VERSION_ARRAY" -DWIREGUARD_VERSION_STR="$VERSION" \
+		-DWIREGUARD_FILE_VERSION_STR="$VERSION.$BUILD" \
 		-i resources.rc -o resources_amd64.syso -O coff -c 65001
 	TAGS=(-tags load_wgnt_from_rsrc)
 else
@@ -258,7 +278,10 @@ else
 fi
 
 mkdir -p amd64
-BUILD_FLAGS=(-ldflags="-H windowsgui -s -w" -trimpath -buildvcs=false -o amd64/wireguard.exe .)
+# The build counter also goes into the binary itself so the About dialog can
+# show which build is actually running: the product version stays 1.1.1, and
+# telling two 专版 builds apart otherwise means hashing files.
+BUILD_FLAGS=(-ldflags="-H windowsgui -s -w -X golang.zx2c4.com/wireguard/windows/version.Build=$BUILD" -trimpath -buildvcs=false -o amd64/wireguard.exe .)
 if [ -n "$USE_OVERLAY" ]; then
 	echo "[+] using -overlay .overlay/overlay.json (known to fail against Go 1.27.1)"
 	BUILD_FLAGS=(-overlay .overlay/overlay.json "${BUILD_FLAGS[@]}")

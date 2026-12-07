@@ -10,6 +10,20 @@
 #define STRINGIZE(x) #x
 #define EXPAND(x) STRINGIZE(x)
 
+/* The file version and the product version are not the same thing here.
+ * Windows Installer refuses to overwrite a file whose version is equal to the
+ * one already on disk, and this fork keeps the upstream Number (1.1.1), which is
+ * also what the stock installer writes. build-amd64.sh therefore passes a file
+ * version with a build counter in the fourth field (1.1.1.N) while the product
+ * version stays 1.1.1. A plain upstream build.bat defines only
+ * WIREGUARD_VERSION_STR and gets it for both. */
+#ifndef WIREGUARD_FILE_VERSION_STR
+#define WIREGUARD_FILE_VERSION_STR WIREGUARD_VERSION_STR
+#endif
+#ifndef WIREGUARD_PRODUCT_VERSION_STR
+#define WIREGUARD_PRODUCT_VERSION_STR WIREGUARD_VERSION_STR
+#endif
+
 LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
 CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST manifest.xml
 7 ICON ui/icon/wireguard.ico
@@ -30,12 +44,12 @@ BEGIN \
     BEGIN \
       VALUE "CompanyName", "leimu520" \
       VALUE "FileDescription", file_desc \
-      VALUE "FileVersion", EXPAND(WIREGUARD_VERSION_STR) \
+      VALUE "FileVersion", EXPAND(WIREGUARD_FILE_VERSION_STR) \
       VALUE "InternalName", "wireguard-windows" \
       VALUE "LegalCopyright", "Copyright © 2015-2026 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved." \
       VALUE "OriginalFilename", "wireguard.exe" \
       VALUE "ProductName", "WireGuard 专版" \
-      VALUE "ProductVersion", EXPAND(WIREGUARD_VERSION_STR) \
+      VALUE "ProductVersion", EXPAND(WIREGUARD_PRODUCT_VERSION_STR) \
       VALUE "Comments", comments \
     END \
   END \

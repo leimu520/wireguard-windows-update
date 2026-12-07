@@ -18,3 +18,7 @@
 
 # Agent workspace state
 /.workbuddy
+
+# Local release staging
+/dist
+/wireguard-zhuanban-*.zip
