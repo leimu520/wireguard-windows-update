@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   windows-amd64:
@@ -111,40 +111,8 @@ jobs:
           path: wireguard-zhuanban-amd64.zip
           if-no-files-found: error
 
-      # A release asset can be fetched with a plain URL, which is what makes
-      # "download the build" a one-liner rather than an API call with a token.
-      # The notes are refreshed on every run, not only at creation, so the
-      # install instructions on the release page cannot drift behind the
-      # scripts in the archive.
-      - name: Publish to the rolling release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_NOTES: |
-            由 GitHub Actions 从 master 自动构建，内含 wireguard.exe、wg.exe 命令行工具和 MSI 安装包。
-
-            **安装（先把 zip 解压出来，不要在压缩包里直接双击）：**
-
-            - 全新安装或覆盖官方版：双击 `wireguard-amd64-1.1.1.msi`
-            - 已装官方版、不想产生安装记录：双击 `install.bat`（需要管理员）
-
-            升级覆盖不影响隧道配置；**卸载会删除隧道配置**，卸载前先在 GUI 里导出。
-            安装过程会重启 WireGuard，隧道断几秒后自动恢复。构建没有代码签名，
-            可能被杀毒软件误报，核对方法见 README；详细文档见包内 `autoreconnect.md`。
-        run: |
-          set -e
-          gh release view zhuanban-latest >/dev/null 2>&1 || \
-            gh release create zhuanban-latest --title "WireGuard 专版 — 最新构建"
-          # The release page must say what actually changed, not only repeat
-          # the install instructions: take the newest section of CHANGELOG.md
-          # (everything from its first "## " heading up to the next one) and
-          # append it, stamped with the commit the build came from.
-          # Assembled into a file and passed via --notes-file: a multi-line
-          # inline string in this YAML would either need careful indentation
-          # or breaks the block scalar.
-          CHANGELOG=$(awk '/^## /{c++} c==1{print} c==2{exit}' CHANGELOG.md)
-          printf '%s\n\n---\n\n## 本版更新（构建 %s，完整历史见仓库 CHANGELOG.md）\n\n%s\n' \
-            "$RELEASE_NOTES" "${GITHUB_SHA:0:7}" "$CHANGELOG" > release-notes.txt
-          gh release edit zhuanban-latest --title "WireGuard 专版 — 最新构建" --notes-file release-notes.txt
-          gh release upload zhuanban-latest wireguard-zhuanban-amd64.zip --clobber
-          gh release view zhuanban-latest --json assets --jq '.assets[] | .name + "  " + (.size|tostring) + " bytes"'
+      # Publishing is deliberately not automated. The release page is read by
+      # people who just want to download and install, so what goes there is
+      # written by hand: a short install note, not a dump of CHANGELOG.md. CI
+      # builds and verifies, and leaves the archive as an artifact; the release
+      # asset is uploaded afterwards, once the notes have been written.
